@@ -20,14 +20,14 @@ def main(key, ref):
     assert DEVICE == "cuda"
     scorer = load_scorer(key)
     rows = []
-    for fmt_dir in sorted((Path(ref) / key).iterdir()):
+    for fmt_dir in sorted(d for d in (Path(ref) / key).iterdir() if not d.name.startswith(".")):
         fmt = fmt_dir.name
         fp = json.loads((OUT / f"timing_{key}_{fmt}.json").read_text())["fingerprint"]
-        for task_dir in sorted((fmt_dir / fp).iterdir()):
+        for task_dir in sorted(d for d in (fmt_dir / fp).iterdir() if not d.name.startswith(".")):
             task = task_dir.name
             rec = load("val", task)
             queries = dict(zip(rec["qids"], rec["queries"]))
-            for f in sorted(task_dir.glob("*.json"))[:PER_TASK]:
+            for f in sorted(x for x in task_dir.glob("*.json") if not x.name.startswith("."))[:PER_TASK]:
                 a = json.loads(f.read_text())
                 s, _ = scorer.score(fmt, task, queries[a["qid"]], a["candidates"])
                 b = np.array([s[j] for j in a["candidates"]])

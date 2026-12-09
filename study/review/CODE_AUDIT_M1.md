@@ -1,0 +1,45 @@
+# Code audit A1 — milestone M1 (prompt formats, readouts, probabilities, and batching)
+
+Independent reviewer, 2026-12-09. Reviewed the specification committed at `f8365606`, implementation and smoke evidence through `4fb04119`, and remediation at `a61b87a3`. Scope follows `WORKFLOW.md:22`, `PLAN.md:97–105,125–127,145–150`, and `DECISIONS.md:73–98`. All independent checks used CPU or synthetic data. The review accessed validation data and made no model-inference runs, paid API calls, or test-label reads.
+
+**Verdict — code review passed with one minor finding requiring inspection of measured smoke evidence. M1 remains pending.** The timing and combined gate findings are closed at `a61b87a3`. The reviewed commit contains the original four small smoke artifacts. The expanded MPS smoke results, D2 runtime evidence, and complete registered screens were pending at review.
+
+## Findings and closure
+
+1. **Major — the gate accepted unverified timing artifacts. Closed at `a61b87a3`.** At `4fb04119`, `src/m1_gate.py:16–41` read the CSV without its timing JSON and checked only the total duration. A synthetic CSV without the sidecar and with one −100 s row followed by 59 two-second rows was accepted as eligible through K=300. At `a61b87a3`, `src/m1_gate.py:18–46` requires paired files, validates scorer, format, device, K, row and pair counts, fingerprint syntax, CSV SHA-256, each duration, and agreement with the recorded total. The screen emits the paired hash and metadata at `src/m1_screen.py:111–133`. Independently confirmed rejection of a missing CSV or JSON, malformed JSON, wrong device/fingerprint/count/hash, negative/zero/NaN row duration, and a mismatched timing sum.
+2. **Minor — quality alone could be read as clearance to advance. Closed at `a61b87a3`.** At `4fb04119`, `src/m1_gate.py:57–74` could report `g1_quality: pass` after measured throughput eliminated the only scorer that met the gain threshold. At `a61b87a3`, `src/m1_gate.py:64–97` reports `g1_and_throughput` and identifies eligible passing configurations. With one quality winner, a synthetic recheck stayed pending while K=100 timing was missing, failed when measured K=100 exceeded 14 h, and passed with timely K=100 or K=200 evidence.
+3. **Minor — original smoke evidence covered only three candidates, and order deltas require review. Boundary coverage fixed at `a61b87a3`. Measured verification pending.** At `4fb04119`, `src/m1_screen.py:59–78` used three candidates, below the stock rerankers’ 32-pair batch size and D2’s 16-question packing size. At `a61b87a3`, `src/m1_screen.py:65–82` uses 33 candidates, reverses all 33, and scores positions 0, 16, and 32 individually. A CPU stub confirmed the workload for the stock reranker and all D2 formats. A deliberately position-dependent stub also completed successfully with a reversal delta greater than 0.9. The smoke command checks IDs and ranges and records score differences. A1 must inspect the saved reverse scores and rank differences before signing off on that evidence.
+
+## Independent checks
+
+### Prompt formats and readouts
+
+- `src/questions.py:11–88` supplies extraction and SkillNorm task wordings, attaches each ESCO label and description, implements the three registered Q-gate questions, and orders Q-score from unrelated through explicit. The prompts contain no gold-positive list. The wording, question types, and readouts were committed in `f8365606`, before the scorer evidence.
+- `src/scorers.py:73–133` looks up GLiDE and D2 answers by candidate and gate ID. The pinned GLiDE implementation returns probability of the true option under `noul` and exposes its ordinal expectation. Pinned D2 `api.py:123–140,210–213` returns the first Yes/No probability and indexed ordinal probabilities. D2 `runner.py:204–239` reconstructs output in question order across packed batches. Synthetic, deliberately reverse-keyed answers passed for both task wordings, all three formats, and both adapters. The fusion check independently exercised top-K candidate selection, the three ordering keys, and the pool-ordered tail.
+- `src/scorers.py:139–154` sends query and candidate text as pairs to both stock rerankers. BR uses 512-token truncation and sigmoid normalization as described by the vendor. QR’s pinned template inserts the task-specific instruction, query, and document. Its pinned `LogitScore` configuration selects Yes and No, and the Sentence Transformers module subtracts the No logit from the Yes logit. Applying sigmoid yields the two-token softmax probability of Yes. Sentence Transformers restores input order after length sorting in `cross_encoder/model.py:689–718`. [Pinned BGE model card](https://huggingface.co/BAAI/bge-reranker-v2-m3/blob/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e/README.md) · [Pinned Qwen model card](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/blob/e61197ed45024b0ed8a2d74b80b4d909f1255473/README.md)
+
+### Cache behavior
+
+A synthetic `score_query` check at `a61b87a3` preserved the original duration on an exact retry, made a fresh call for reversed candidate order, and rejected a tampered zero-duration cache entry. The fingerprint changed when K, the run type, or the MPS fallback setting changed. Evidence is in `src/scorers.py:169–190,205–230`.
+
+### Registered subset, original smoke evidence, and Drex probe
+
+The fixed seed 20261210 reproduced every registered query ID from sorted validation IDs. The twelve validation query and retriever input hashes matched the manifest. An independent P2 implementation standardized the two retriever rows over the full catalog, fused them with weights 0.6 and 0.4, and computed exponential-gain nDCG@100. Each selected query had positive ideal DCG.
+
+| Scope | Independently computed P2 nDCG@100 |
+| --- | ---: |
+| House | 0.672065610477 |
+| Tech | 0.586506640046 |
+| SkillSkape | 0.650380771835 |
+| SkillNorm | 0.650546427306 |
+| Four-task macro | 0.639874862416 |
+
+The independent rankings gave the same candidate triplets for the two registered smoke query IDs. Across all 16 committed G04, G2, BR, and QR smoke checks, score ranges and gate composition agreed, reversed scores were bit-identical, and singleton scores preserved the same triplet order. Maximum absolute singleton differences were 0.02186036 for G04, 0.00639484 for G2, 1.19209e−7 for BR, and 0.01558948 for QR. These four artifacts use three candidates per query. The Drex artifact contains the registered four binary questions and one ordered question. The keyed answers and probability ranges matched, the level legend matched the request, and the artifact and spend ledger agreed on 317 input tokens and `$0.00001268` for one call.
+
+## Outstanding evidence
+
+- Inspect the measured forward, reverse, and singleton results of the expanded 33-candidate smoke run, including D2, before closing finding 3. The pinned D2 readout and adapter wiring were verified statically and synthetically. The separate environment, native checkpoint runtime, and MPS score behavior remain unverified here.
+- Recompute full-screen gains and throughput from all available registered K=200 artifacts and any required measured K=100 fallback. Check the combined gate against measured outcomes. This review establishes the independent P2 baseline but makes no empirical G1 or throughput determination.
+- Full-grid independent scoring and freeze verification belong to A2. Test evaluation belongs to A3.
+
+Scratch checks exited 0. Local logs are `/private/tmp/article3-a1-independent.88pyeA` (subset, baseline, Drex), `/private/tmp/article3-a1-smoke.zIQ1y8` (original smoke), `/private/tmp/article3-a1-adapters.UDZbvR` (adapter and fusion), `/private/tmp/article3-a1-gate.SGog5j` (original gate findings), `/private/tmp/article3-a1-remediation-gate.P3fbIZ` (remediated gate), `/private/tmp/article3-a1-remediation-smoke.DhgHde` (expanded workload and inversion probe), and `/private/tmp/article3-a1-cache.y4feuQ` (cache behavior).

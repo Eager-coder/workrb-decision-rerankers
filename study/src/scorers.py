@@ -26,7 +26,9 @@ REVS = {  # pinned Hugging Face revisions
     "br": ("BAAI/bge-reranker-v2-m3", "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"),
     "qr": ("Qwen/Qwen3-Reranker-0.6B", "e61197ed45024b0ed8a2d74b80b4d909f1255473"),
 }
-DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
+DEVICE = os.environ.get("ART3_DEVICE") or ("cuda" if torch.cuda.is_available()
+                                            else "mps" if torch.backends.mps.is_available() else "cpu")
+REGISTERED_DEVICE = "cuda"  # DECISIONS 2026-12-10: registered scoring on one Brev L40S; Mac (mps) for timing only
 
 
 def snapshot(key: str) -> str:
@@ -185,6 +187,7 @@ def fingerprint(key, fmt, workload, k):
         "platform": platform.platform(),
         "versions": versions,
         "mps_cpu_fallback": os.environ.get("PYTORCH_ENABLE_MPS_FALLBACK"),
+        "gpu": torch.cuda.get_device_name(0) if DEVICE == "cuda" else None,
         "use_hub_kernels": os.environ.get("USE_HUB_KERNELS"),
         "files": [hashlib.sha256(path.read_bytes()).hexdigest() for path in paths],
     })
@@ -222,6 +225,8 @@ def score_query(scorer, key, fmt, fingerprint_id, task, qid, query, candidates):
         scores, parts = scorer.score(fmt, task, query, cand)
     if DEVICE == "mps":
         torch.mps.synchronize()
+    elif DEVICE == "cuda":
+        torch.cuda.synchronize()
     elapsed = time.perf_counter() - started
     if set(scores) != set(cand) or not np.isfinite(list(scores.values())).all():
         raise ValueError(f"{key}/{fmt} returned missing, extra, or nonfinite scores")

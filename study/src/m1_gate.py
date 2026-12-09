@@ -24,11 +24,11 @@ def read_result(directory, key, fmt, k, subset):
         raise ValueError(f"{path} requires both registered CSV and timing JSON")
     timing = json.loads(timing_path.read_text())
     provenance = (timing["scorer"], timing["format"], timing["device"], timing["k"], timing["queries"])
-    if (provenance != (key, fmt, "mps", k, 60)
+    if (provenance != (key, fmt, "cuda", k, 60)
             or timing["scored_pairs"] != 60 * k
             or not re.fullmatch(r"[a-f0-9]{64}", timing["fingerprint"])
             or hashlib.sha256(path.read_bytes()).hexdigest() != timing["screen_sha256"]):
-        raise ValueError(f"Invalid or mismatched MPS timing provenance for {path}")
+        raise ValueError(f"Invalid or mismatched CUDA timing provenance for {path}")
     with path.open(newline="") as handle:
         rows = list(csv.DictReader(handle))
     expected = {(task, qid) for task, qids in subset.items() for qid in qids}

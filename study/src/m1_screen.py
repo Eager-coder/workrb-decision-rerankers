@@ -1,4 +1,5 @@
-"""Run registered validation screens and record uncached inference timings on the MPS device."""
+"""Run registered validation screens (CUDA, one Brev L40S) and record uncached inference timings; MPS for Mac timing
+runs (--limit) only (DECISIONS 2026-12-10)."""
 import argparse
 import hashlib
 import json
@@ -14,7 +15,7 @@ from manifest import HUB, sha
 from metrics import grade_matrix, ndcg_from_ranking
 from questions import FORMATS
 from rerank import candidates, pool_scores, rerank_row
-from scorers import DEVICE, SCORERS, fingerprint, load_scorer, score_query, skills, write_atomic
+from scorers import DEVICE, REGISTERED_DEVICE, SCORERS, fingerprint, load_scorer, score_query, skills, write_atomic
 
 OUT = ROOT / "out" / "m1"
 LAMS = (0.0, 0.3)
@@ -81,13 +82,14 @@ def smoke_checks(scorer, key, subset, data):
                     "max_single_delta": max(abs(batch[j] - single[j]) for j in single_ids),
                 })
                 print(f"{key}/{fmt} {task}: {len(cand)}-candidate smoke check recorded", flush=True)
-    write_atomic(OUT / "smoke" / f"order_{key}.json", json.dumps({"device": DEVICE, "checks": tests}, indent=2) + "\n")
+    tag = "" if DEVICE == "mps" else f"_{DEVICE}"
+    write_atomic(OUT / "smoke" / f"order_{key}{tag}.json", json.dumps({"device": DEVICE, "checks": tests}, indent=2) + "\n")
 
 
 def run(scorer, key, fmt, k, subset, data, load_s, limit):
     started = time.perf_counter()
     workload = "registered" if limit is None else f"smoke-{limit}"
-    dest = OUT if limit is None and k == 200 else OUT / (f"k{k}" if limit is None else f"{workload}-k{k}")
+    dest = OUT if limit is None and k == 200 else OUT / (f"k{k}" if limit is None else f"{workload}-k{k}-{DEVICE}")
     fingerprint_id = fingerprint(key, fmt, workload, k)
     rows = []
     for task, qids in subset.items():
@@ -147,8 +149,10 @@ def main():
     selected = formats(args.scorer) if args.format == "all" else (args.format,)
     if not set(selected).issubset(formats(args.scorer)):
         parser.error(f"{args.scorer} supports only {', '.join(formats(args.scorer))}")
-    if DEVICE != "mps":
-        parser.error("MPS is required for registered Mac inference and timings")
+    if DEVICE not in ("mps", "cuda"):
+        parser.error("a GPU (cuda or mps) is required")
+    if args.limit is None and not args.check_order and DEVICE != REGISTERED_DEVICE:
+        parser.error(f"registered screens run on {REGISTERED_DEVICE} only (DECISIONS 2026-12-10); use --limit for Mac timing")
     subset, data = load_subset()
     started = time.perf_counter()
     scorer = load_scorer(args.scorer)

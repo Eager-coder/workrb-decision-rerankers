@@ -132,3 +132,8 @@ coupon, $50) pays for one rented GPU.
 - **Throughput rule** (14 h per configuration's full test run) is applied to the GPU rates.
 - **Spend:** Brev usage is logged in `SPEND.md` (separate line, paid from the coupon, not the $10 API cap); the instance
   is stopped when idle; stop and ask the author if Brev spend would exceed $30.
+- (2026-12-10, GPU environment) The Brev L40S has NVIDIA driver 565 (CUDA ≤ 12.7); PyTorch 2.15.0 is published only
+  for CUDA 13.2, so the GPU uses **torch 2.14.1+cu126** (GLiDE's own requirements pin 2.14.0); every other package as
+  in `requirements.lock`, Python 3.12. Code: device chosen as cuda > mps > cpu; registered screens refuse any device
+  but cuda; Mac `--limit` timing runs and smoke files carry a device tag so they never overwrite each other.
+  Agreement check: `src/gpu_agree.py`.

@@ -46,3 +46,26 @@ Author asked to stress-test the plan before starting. Changes from v1, with reas
 - **Test access in M0:** only CurriculumMatch (P1) on test, to reproduce the published baseline 0.6292. ConTeXT and P2
   test scores are computed and stored but not evaluated before the freeze.
 - Validation macro = mean over the four tasks that have a validation split (TechWolf has none); test macro = five.
+
+## 2026-12-09 — responses to code audit A0 (`review/CODE_AUDIT_M0.md`), before any reranking
+Verdict PASS WITH FINDINGS; every M0 number independently reproduced (raw parquet, third nDCG implementation).
+1. (major) Inputs pinned: `out/manifest.json` holds sha256 of all cached task/score files and the HF snapshot commits
+   of the five datasets and two retrievers; `src/manifest.py check` verifies; later scripts call `verify()`.
+2. (major) Test guard: `src/guard.py`. Labels are stripped unless `load(..., labels=True)`; test labels need either the
+   purpose `P1-baseline-reproduction` or a committed `out/frozen/FROZEN.json`. Every test-label read is appended to
+   `out/test_access.log` (committed). A3 checks that log against the freeze commit (WORKFLOW updated).
+3. (minor) Ties, fixed now: final rankings are explicit permutations from a stable sort on
+   (final score desc, pool score desc, ESCO index asc); WorkRB is fed n − rank so both evaluators see the same order.
+   In s' = s + λ·z(pool), z is taken over the query's K candidates being reranked (mean, population std).
+4. (minor) The auditor's raw-data check is committed as `src/check_raw.py` (output `out/m0/raw_check.json`).
+5. (minor) Cached tasks now store raw query ids (`qids`, matched by text; all 9 splits verified). The 60-query subset,
+   per-query outputs and the bootstrap are keyed by id.
+6. (minor) SkillNorm queries are skill terms, not sentences: questions get two wordings fixed in `src/questions.py`
+   before any validation run — one for job-ad text (four extraction tasks), one for a skill term (SkillNorm) —
+   with the same meaning; stock rerankers get the matching instruction.
+7. (minor, disclosure) The first data cache (21:34–21:37) included test labels and was written a minute before the
+   "M0 definitions" commit (21:38); only label counts were printed, no metric. The TechWolf comment in `data.py` fixed.
+8. (info → rule) G0 passes only at K = 200 (validation ceiling P2 0.899; at K = 100 0.798, below 0.80 even for a
+   perfect scorer). K = 300 has ceiling 0.929. **Rule fixed now:** a scorer's K grid becomes {100, 200, 300} if its
+   M1 throughput puts the full test run at K = 300 within the 14-h limit; otherwise {100, 200}. Same tie rule
+   (smaller K wins within 0.005).

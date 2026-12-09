@@ -1,0 +1,54 @@
+{
+ "files": {
+  "data/scores/cm/test/house.npy": "af6a8117644a1f3350d414509cb3e5020305bed3267df8c87a80aafc5f4a939f",
+  "data/scores/cm/test/skillnorm.npy": "ebcf599d455c943464375a24d3f2d7bde63e5828fd081d876bdf50d276bb334e",
+  "data/scores/cm/test/skillskape.npy": "76284c339f253e30a65369d404e791eed5ce5defa6333b2d40eb3bce9aeaa6c0",
+  "data/scores/cm/test/tech.npy": "bd0afe43239dcae28a8402eb4b1c070eb186846a6088ac79f60758322c4b6d43",
+  "data/scores/cm/test/techwolf.npy": "4447f8e459a8e22cb2316f7b2f0dbbb7e211be482e009482ba328b087253277e",
+  "data/scores/cm/val/house.npy": "a96862076ddde9c43e9fb877bb5d99c855173c0a5d6173e8cd4ac454ee451aad",
+  "data/scores/cm/val/skillnorm.npy": "e16ab102d08faa4e992876419ab624d3325dd4124341ebb789ee135e541c8308",
+  "data/scores/cm/val/skillskape.npy": "c2700303c4c772a7e7e29e43195b98546c6ea481f420acc99afec3625cb4ffcf",
+  "data/scores/cm/val/tech.npy": "0b63abfa58bfb83bc9042745426eaefa9bfb9bb8e942e94e7ba4ea26c8da30be",
+  "data/scores/ctx/test/house.npy": "ac346690ed4826961d23b44d1385d08f2b20b25a2011e960913f41aebdc429d9",
+  "data/scores/ctx/test/skillnorm.npy": "06b3b475129917cb481a14b6000b6289d2abe8dc7f456537529791c6ca46d66b",
+  "data/scores/ctx/test/skillskape.npy": "058ae6b97272f97f956d890df6570ff48c8b0f242f1b4daf7c1aa6ce9d9de29f",
+  "data/scores/ctx/test/tech.npy": "a652c478672470015e7ace38ee070bcdb9890ff240f3e9ece98bd973f2b4d827",
+  "data/scores/ctx/test/techwolf.npy": "cdca0cc236de617c466438b80d96956c48a140063b49a0eb11b3395bdc26cea6",
+  "data/scores/ctx/val/house.npy": "59148b68291133ee677d221c6dd0df4cd1621bba52296f6fc1278f119a500252",
+  "data/scores/ctx/val/skillnorm.npy": "4ffbfbc22f9cb3a73775480679758854d7f5643d40575d8174f1c0158448ac36",
+  "data/scores/ctx/val/skillskape.npy": "0d8723cec5dd39d5d65b9e420ba659fb94ced7cf0b4329aa9ed747918d448e8b",
+  "data/scores/ctx/val/tech.npy": "d8f451459e39e11f0a3c6e75fe6a5da68a2e7f01fd7fb24538ca99379a6af7c1",
+  "data/test/house.json": "bfa0efb5a64c9c5bb0e05306a07e7f91bb59d12781ded8b00261815cc060788d",
+  "data/test/skillnorm.json": "69cbc08295467b0d4b95301bad62db56e3135b1618391411be4a66be24b2af7d",
+  "data/test/skillskape.json": "e6f142148781edd5c557d5219e055cf8865840a17efc8ca02e5b76015aeabb26",
+  "data/test/tech.json": "b2c4c99bf8b67d4f6874ab1d43e56d5854d2998ab20f967fb2444fda6efe40cd",
+  "data/test/techwolf.json": "0e930f843acccec8ac2c90473d611a25a4260ccb336911f47677c51a0108a6d8",
+  "data/val/house.json": "cb6926b46fe41f34872b2fbbdb3d6d3d4adc6f31e968287c450de8b9717b5695",
+  "data/val/skillnorm.json": "e25304689c8029b923ba151be405326fae08ba0ede20b9318f4ccae30babe49f",
+  "data/val/skillskape.json": "571ae6fd38b5922bde097f6ac21888acc7c64fcd28291edbed3f22c41eda99d1",
+  "data/val/tech.json": "582bde3ec6c3e7d479571e289fdca5a7adc5d28b333f58e04226a94fe81d85f4"
+ },
+ "hf_snapshots": {
+  "datasets--TechWolf--Skill-extraction-House-graded": [
+   "8456f402c9aa6788bea24af6c1e2f7bd44d0a729"
+  ],
+  "datasets--TechWolf--Skill-extraction-Tech-graded": [
+   "8ed07425d32ad369b27c52186ee993bbcccef93b"
+  ],
+  "datasets--TechWolf--Skill-extraction-TechWolf-graded": [
+   "5e663216a547f766b011ee9b6b4dc7b813192c18"
+  ],
+  "datasets--TechWolf--Skill-extraction-SkillSkape-graded": [
+   "4fe3328ca9acdcdf874f2b72cd9f1a519fc01e88"
+  ],
+  "datasets--TechWolf--Skill-normalisation-ESCO-graded": [
+   "703d897facccc2b2dd236dc669bec27b82716ec2"
+  ],
+  "models--Aleksandruz--skillmatch-mpnet-curriculum-retriever": [
+   "5d338e721398f1de53b1187a11e117af75b57bdd"
+  ],
+  "models--TechWolf--ConTeXT-Skill-Extraction-base": [
+   "039a63443fa9b82b1f97d138de11646ec966016f"
+  ]
+ }
+}

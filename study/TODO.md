@@ -1,11 +1,11 @@
 # Article 3 — tasks (milestones and gates: WORKFLOW.md; dates: PLAN.md §8)
 
 ## M0 — setup and ceiling (validation only)
-- [ ] venv `.venv` (Python 3.12): workrb 0.6.0, torch (MPS), transformers, sentence-transformers; `requirements.lock`
-- [ ] load five graded tasks (val + test) via WorkRB; cache in `data/` (git-ignored)
-- [ ] pool scores P1, P2 for val and test (retrieval only; no test metric yet except the P1 baseline reproduction)
-- [ ] own nDCG@100 (exp gain) == WorkRB's on P1 validation; P1 test ≈ 0.6292
-- [ ] oracle ceiling per pool × K ∈ {100, 200} on validation → G0
+- [x] venv `.venv` (Python 3.12): workrb 0.6.0, torch (MPS), transformers, sentence-transformers; `requirements.lock`
+- [x] load five graded tasks (val + test) via WorkRB; cache in `data/` (git-ignored)
+- [x] pool scores P1, P2 for val and test (retrieval only; no test metric yet except the P1 baseline reproduction)
+- [x] own nDCG@100 (exp gain) == WorkRB's on P1 validation; P1 test ≈ 0.6292
+- [x] oracle ceiling per pool × K on validation → G0 passed (P2 K=200: 0.899; K=100: 0.798)
 - [ ] code audit A0
 
 ## M1 — scorers (validation subset)

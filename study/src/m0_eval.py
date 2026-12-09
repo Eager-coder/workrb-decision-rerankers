@@ -53,7 +53,7 @@ def main():
     rows = []
     # (1) agreement with WorkRB + validation pool scores
     for t in SPLIT_TASKS["val"]:
-        rec = load("val", t)
+        rec = load("val", t, labels=True)
         g = grade_matrix(rec)
         for p in ["P1", "CTX", "P2"]:
             s = pool(p, "val", t)
@@ -62,7 +62,7 @@ def main():
             rows.append(dict(split="val", task=t, pool=p, own=own, workrb=ref, diff=own - ref))
     # (2) published baseline: CurriculumMatch on test
     for t in SPLIT_TASKS["test"]:
-        rec = load("test", t)
+        rec = load("test", t, labels=True, purpose="P1-baseline-reproduction")
         g = grade_matrix(rec)
         s = pool("P1", "test", t)
         own = float(np.nanmean(ndcg(s, g)))
@@ -78,7 +78,7 @@ def main():
     # (3) ceiling and recall on validation
     rows = []
     for t in SPLIT_TASKS["val"]:
-        g = grade_matrix(load("val", t))
+        g = grade_matrix(load("val", t, labels=True))
         for p in ["P1", "P2"]:
             s = pool(p, "val", t)
             top = rank(s, max(KS))

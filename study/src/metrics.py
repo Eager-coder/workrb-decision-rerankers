@@ -48,5 +48,5 @@ def macro(per_task: dict[str, float]) -> float:
     return float(np.mean(list(per_task.values())))
 
 
-def grades_for(split: str) -> dict[str, np.ndarray]:
-    return {t: grade_matrix(load(split, t)) for t in SPLIT_TASKS[split]}
+def grades_for(split: str, purpose: str = "") -> dict[str, np.ndarray]:
+    return {t: grade_matrix(load(split, t, labels=True, purpose=purpose)) for t in SPLIT_TASKS[split]}

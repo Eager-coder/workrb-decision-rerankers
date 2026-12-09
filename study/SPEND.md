@@ -15,3 +15,4 @@ Stop and ask the author if this would exceed $30 (DECISIONS 2026-12-10). Instanc
 | Instance | Started (Asia/Almaty) | Stopped | Hours | Cost ($) | Used for |
 |---|---|---|---|---|---|
 | art3-l40s | 2026-12-10 00:24 | running | | | setup, GPU–Mac agreement, M1 screen |
+| art3-l40s-b | 2026-12-10 02:50 | 2026-12-10 03:09 (stopped) | ~0.3 | ~$0.55 | setup, A–B agreement (88/88 identical); restarted for the test run |

@@ -100,3 +100,15 @@ Verdict PASS WITH FINDINGS; every M0 number independently reproduced (raw parque
   to order and grouping can change both scores and ranks. A fresh repeat matched all scores in the same order.
   The registered screen keeps the existing P2 candidate order and D2's native grouping. Each timing and score
   cache applies to its exact ordered batch. See `review/CODE_AUDIT_M1.md` for the measured comparisons.
+
+## 2026-12-10 — d1 question grouping (before the registered screen)
+Codex's M1 smoke checks (`review/CODE_AUDIT_M1.md`) showed d1-2B scores depend on candidate order and on the
+native grouping of questions (16 per set): reversal moved Q-gen scores by up to 0.17 and changed top ranks; a
+same-order repeat reproduced every score exactly. Rule:
+- **Primary (all d1 results, validation grid and test):** the model's default grouping, candidates in pool order
+  (the order a user would pass them). Deterministic given order; this is how the vendor ships the model.
+- **Sensitivity (exploratory †, validation subset only, after the registered screen):** the frozen d1 format with one
+  question per set (`set_size=1`, each pair answered alone), reported as nDCG difference and rank changes. It does not
+  enter any selection or gate.
+- The paper reports the order/grouping dependence as a property of d1 (GLiDE and both stock rerankers were
+  order-invariant in the same check).

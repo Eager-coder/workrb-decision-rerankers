@@ -173,7 +173,7 @@ def fingerprint(key, fmt, workload, k):
 
     paths = [Path(__file__), Path(Q.__file__), ROOT / "out" / "manifest.json"]
     versions = {name: version(name) for name in ("torch", "transformers", "sentence-transformers")}
-    for name in ("kernels", "torchvision", "Pillow"):
+    for name in ("kernels", "torchvision", "Pillow", "flash-linear-attention"):
         try:
             versions[name] = version(name)
         except PackageNotFoundError:

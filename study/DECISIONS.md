@@ -137,3 +137,10 @@ coupon, $50) pays for one rented GPU.
   in `requirements.lock`, Python 3.12. Code: device chosen as cuda > mps > cpu; registered screens refuse any device
   but cuda; Mac `--limit` timing runs and smoke files carry a device tag so they never overwrite each other.
   Agreement check: `src/gpu_agree.py`.
+- (2026-12-10 ~01:00, before any GLiDE-2B screen) GPU–Mac agreement passed for all five scorers (min Kendall τ 0.980,
+  `out/m1/gpu_agreement_*.json`). GLiDE-2B's linear-attention layers fall back to a slow reference path without
+  `flash-linear-attention`, which the GLiDE card lists as "optional (recommended)" and pins at 0.5.2. **GLiDE-2B runs
+  in its own env `.venv-g2` = GPU env + `flash-linear-attention==0.5.2`** (triton 3.8.0). The agreement check is
+  re-run in that env (the no-fla result is kept as `gpu_agreement_g2_nofla.json`); the cache fingerprint now includes
+  the fla version, and any partial no-fla GLiDE-2B cache is deleted before the screen. Other scorers are unaffected
+  (no linear-attention layers).

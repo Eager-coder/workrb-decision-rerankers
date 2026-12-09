@@ -17,3 +17,20 @@ Every change to `PLAN.md` is recorded here with its date **before** the computat
   - Clef-flash (9B, Apache-2.0) is not in the grid: it duplicates DX's size class and needs a 4-bit MLX port to run on
     the M2; it can be added only by a dated entry here before the validation grid runs.
 - No computation has been run for Article 3.
+
+## 2026-12-09 — plan v2 (before any computation)
+Author asked to stress-test the plan before starting. Changes from v1, with reasons (`ASSESSMENT.md`):
+- **Baselines at matched size added** (bge-reranker-v2-m3 0.57B, Qwen3-Reranker-0.6B): decision models as rerankers
+  are not new in general (arXiv 2610.34816), so the claim must be "judge-trained vs retrieval-trained at the same
+  size" (new H4), not "decision models work".
+- **Second candidate pool P2** = the winner's published 0.6·z(CurriculumMatch) + 0.4·z(ConTeXT) (fixed weights):
+  the paper shows retrieval is the main lever (12 untrained dense retrievers reached 0.806; a 35B reranker on BM25
+  only 0.289).
+- **Size band** set to ≤ 2.5B at inference (all small scorers + pool), counted with the challenge's Table 5 rule.
+- **Drex (9B)** moved to an optional size reference outside the small band.
+- **H1 baseline** is the configuration's own pool ranked alone (not P1 by default).
+- **Go gates G0–G2** added (oracle ceiling, 60-query subset, full validation), and the review workflow
+  (`WORKFLOW.md`).
+- No label-derived priors (the paper's +0.023 query-independent prior is excluded) to keep "training-free" strict.
+- The human-graded validation manifest is not released (dataset files checked: corpus, queries, qrels only), so no
+  human-agreement number is possible; stated as a limitation.

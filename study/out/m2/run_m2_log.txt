@@ -1,0 +1,37 @@
+start 2026-12-09T20:03:27Z
+=== br/rr 20:03:27
+{"scorer": "br", "format": "rr", "kmax": 300, "ks": [100, 200, 300], "device": "cuda", "inference_s": 180.40492209300282, "pairs": 97654, "pairs_per_s": 541.3045213348289}
+=== qr/rr 20:06:38
+{"scorer": "qr", "format": "rr", "kmax": 300, "ks": [100, 200, 300], "device": "cuda", "inference_s": 151.57441624100102, "pairs": 97654, "pairs_per_s": 644.2643977907962}
+=== g04/gen 20:09:18
+{"scorer": "g04", "format": "gen", "kmax": 300, "ks": [100, 200, 300], "device": "cuda", "inference_s": 171.719401603998, "pairs": 97654, "pairs_per_s": 568.6835563589945}
+=== g04/gate 20:12:32
+{"scorer": "g04", "format": "gate", "kmax": 300, "ks": [100, 200, 300], "device": "cuda", "inference_s": 526.699264213994, "pairs": 97654, "pairs_per_s": 185.40751171492792}
+=== g04/score 20:21:42
+{"scorer": "g04", "format": "score", "kmax": 300, "ks": [100, 200, 300], "device": "cuda", "inference_s": 260.2094755240064, "pairs": 97654, "pairs_per_s": 375.2899459304688}
+=== d2/gen 20:26:24
+{"scorer": "d2", "format": "gen", "kmax": 300, "ks": [100, 200, 300], "device": "cuda", "inference_s": 862.7295530099941, "pairs": 343200, "pairs_per_s": 397.8071677301453}
+=== d2/gate 20:41:02
+{"scorer": "d2", "format": "gate", "kmax": 300, "ks": [100, 200, 300], "device": "cuda", "inference_s": 3040.692124786983, "pairs": 343200, "pairs_per_s": 112.86903965130735}
+=== d2/score 21:31:58
+{"scorer": "d2", "format": "score", "kmax": 300, "ks": [100, 200, 300], "device": "cuda", "inference_s": 1939.649530275, "pairs": 343200, "pairs_per_s": 176.9391813537272}
+=== g2/gen 22:04:32
+{"scorer": "g2", "format": "gen", "kmax": 300, "ks": [100, 200, 300], "device": "cuda", "inference_s": 460.6468188570125, "pairs": 97654, "pairs_per_s": 211.99321476333125}
+=== g2/gate 22:12:24
+{"scorer": "g2", "format": "gate", "kmax": 300, "ks": [100, 200, 300], "device": "cuda", "inference_s": 1359.3469594940143, "pairs": 97654, "pairs_per_s": 71.8389071443169}
+=== g2/score 22:35:16
+{"scorer": "g2", "format": "score", "kmax": 300, "ks": [100, 200, 300], "device": "cuda", "inference_s": 730.3710071440146, "pairs": 97654, "pairs_per_s": 133.70465016383733}
+=== select 22:47:38
+scorer format pool   K  lam  val_macro  val_best  val_pool_alone  val_gain
+    br     rr   P2 100  0.3   0.658571  0.663209        0.649908  0.008663
+    d2   gate   P2 300  0.1   0.735349  0.735349        0.649908  0.085441
+    d2    gen   P1 300  0.1   0.722377  0.726609        0.641621  0.080756
+    d2  score   P1 300  0.1   0.720560  0.723666        0.641621  0.078939
+   g04   gate   P1 300  0.3   0.720448  0.724781        0.641621  0.078827
+   g04    gen   P1 300  0.1   0.724803  0.729121        0.641621  0.083182
+   g04  score   P2 300  0.1   0.723582  0.723582        0.649908  0.073674
+    g2   gate   P1 300  0.1   0.754381  0.756568        0.641621  0.112760
+    g2    gen   P1 300  0.1   0.739585  0.743336        0.641621  0.097965
+    g2  score   P1 300  0.1   0.757314  0.760610        0.641621  0.115693
+    qr     rr   P2 200  0.3   0.682698  0.683938        0.649908  0.032790
+M2_DONE 22:49:05

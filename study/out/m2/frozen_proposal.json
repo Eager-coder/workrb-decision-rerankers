@@ -1,0 +1,123 @@
+{
+ "br_rr": {
+  "scorer": "br",
+  "format": "rr",
+  "pool": "P2",
+  "K": 100,
+  "lam": 0.3,
+  "val_macro": 0.6585709413244436,
+  "val_best": 0.6632090800442381,
+  "val_pool_alone": 0.6499080475694881,
+  "val_gain": 0.008662893754955547
+ },
+ "d2_gate": {
+  "scorer": "d2",
+  "format": "gate",
+  "pool": "P2",
+  "K": 300,
+  "lam": 0.1,
+  "val_macro": 0.7353488757637778,
+  "val_best": 0.7353488757637778,
+  "val_pool_alone": 0.6499080475694881,
+  "val_gain": 0.08544082819428978
+ },
+ "d2_gen": {
+  "scorer": "d2",
+  "format": "gen",
+  "pool": "P1",
+  "K": 300,
+  "lam": 0.1,
+  "val_macro": 0.7223769426418072,
+  "val_best": 0.7266086469472166,
+  "val_pool_alone": 0.6416208004672125,
+  "val_gain": 0.0807561421745947
+ },
+ "d2_score": {
+  "scorer": "d2",
+  "format": "score",
+  "pool": "P1",
+  "K": 300,
+  "lam": 0.1,
+  "val_macro": 0.7205595028460615,
+  "val_best": 0.723666263233541,
+  "val_pool_alone": 0.6416208004672125,
+  "val_gain": 0.07893870237884903
+ },
+ "g04_gate": {
+  "scorer": "g04",
+  "format": "gate",
+  "pool": "P1",
+  "K": 300,
+  "lam": 0.3,
+  "val_macro": 0.7204481167977985,
+  "val_best": 0.7247805772101721,
+  "val_pool_alone": 0.6416208004672125,
+  "val_gain": 0.07882731633058604
+ },
+ "g04_gen": {
+  "scorer": "g04",
+  "format": "gen",
+  "pool": "P1",
+  "K": 300,
+  "lam": 0.1,
+  "val_macro": 0.7248025310569572,
+  "val_best": 0.7291209811957569,
+  "val_pool_alone": 0.6416208004672125,
+  "val_gain": 0.08318173058974476
+ },
+ "g04_score": {
+  "scorer": "g04",
+  "format": "score",
+  "pool": "P2",
+  "K": 300,
+  "lam": 0.1,
+  "val_macro": 0.7235819974314499,
+  "val_best": 0.7235819974314499,
+  "val_pool_alone": 0.6499080475694881,
+  "val_gain": 0.07367394986196185
+ },
+ "g2_gate": {
+  "scorer": "g2",
+  "format": "gate",
+  "pool": "P1",
+  "K": 300,
+  "lam": 0.1,
+  "val_macro": 0.7543811283123338,
+  "val_best": 0.7565677266365247,
+  "val_pool_alone": 0.6416208004672125,
+  "val_gain": 0.11276032784512136
+ },
+ "g2_gen": {
+  "scorer": "g2",
+  "format": "gen",
+  "pool": "P1",
+  "K": 300,
+  "lam": 0.1,
+  "val_macro": 0.7395854234453368,
+  "val_best": 0.7433361404978854,
+  "val_pool_alone": 0.6416208004672125,
+  "val_gain": 0.09796462297812436
+ },
+ "g2_score": {
+  "scorer": "g2",
+  "format": "score",
+  "pool": "P1",
+  "K": 300,
+  "lam": 0.1,
+  "val_macro": 0.757313588768282,
+  "val_best": 0.7606097964580703,
+  "val_pool_alone": 0.6416208004672125,
+  "val_gain": 0.11569278830106955
+ },
+ "qr_rr": {
+  "scorer": "qr",
+  "format": "rr",
+  "pool": "P2",
+  "K": 200,
+  "lam": 0.3,
+  "val_macro": 0.6826982691995157,
+  "val_best": 0.6839378053124452,
+  "val_pool_alone": 0.6499080475694881,
+  "val_gain": 0.03279022163002765
+ }
+}

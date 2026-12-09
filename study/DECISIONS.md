@@ -34,3 +34,15 @@ Author asked to stress-test the plan before starting. Changes from v1, with reas
 - No label-derived priors (the paper's +0.023 query-independent prior is excluded) to keep "training-free" strict.
 - The human-graded validation manifest is not released (dataset files checked: corpus, queries, qrels only), so no
   human-agreement number is possible; stated as a limitation.
+
+## 2026-12-09 — M0 definitions (written before any metric was computed)
+- **z-score in P2:** per query, over all 13,891 skills (mean and population std of that query's row). The winner's
+  README does not say over which set z is taken; this is the simplest choice and is not tuned.
+- **Retriever runs:** WorkRB's own `CurriculumMatchModel` and `ConTeXTMatchModel` classes on CPU (WorkRB's default
+  device off CUDA); all queries of a split scored in one call (scores are per-query independent; see `src/pools.py`).
+- **Oracle ceiling:** pool top-K reordered by the true grade (ties keep pool order), ranks after K in pool order,
+  nDCG@100 on validation. Also recall of grade ≥ 2 / ≥ 3 / = 4 items within the top-K, K ∈ {50,100,200,300,500}
+  (descriptive; the K grid for reranking stays {100, 200}).
+- **Test access in M0:** only CurriculumMatch (P1) on test, to reproduce the published baseline 0.6292. ConTeXT and P2
+  test scores are computed and stored but not evaluated before the freeze.
+- Validation macro = mean over the four tasks that have a validation split (TechWolf has none); test macro = five.

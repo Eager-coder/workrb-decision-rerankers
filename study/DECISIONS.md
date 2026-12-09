@@ -96,3 +96,7 @@ Verdict PASS WITH FINDINGS; every M0 number independently reproduced (raw parque
   import with the optional Hub kernels package in the original environment. Run D2 in a separate environment
   built from the same lock with the optional `kernels` line omitted, and request `use_kernels=False`.
   D2 keeps its pinned checkpoint, native scorer, default question grouping, bf16, and MPS.
+- The D2 smoke check uses 17 candidates to cross its native 16-question set boundary. It showed that changes
+  to order and grouping can change both scores and ranks. A fresh repeat matched all scores in the same order.
+  The registered screen keeps the existing P2 candidate order and D2's native grouping. Each timing and score
+  cache applies to its exact ordered batch. See `review/CODE_AUDIT_M1.md` for the measured comparisons.

@@ -13,8 +13,9 @@
 - [x] commit `src/questions.py` and the fixed 60-query subset
 - [x] add scorer wrappers, isolated smoke outputs, and synchronized inference timing cache
 - [x] one DX request for answer format and reported API cost
-- [ ] run registered 60-query screens, check the 14-hour rule, and evaluate G1
-- [ ] close the remaining A1 check against measured batch-order evidence
+- [x] complete all five MPS smoke checks and the independent A1 preflight review
+- [ ] run the registered 60-query screens and any required K=100 timing fallback
+- [ ] independently recompute measured gains and throughput and assess G1
 
 ## M2 — validation grid and freeze
 - [ ] grid (PLAN §5) → frozen configs + validation table committed → G2

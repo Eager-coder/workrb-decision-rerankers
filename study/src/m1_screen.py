@@ -62,8 +62,9 @@ def smoke_checks(scorer, key, subset, data):
                 qid = subset[task][0]
                 i = pos[qid]
                 query = rec["queries"][i]
-                # Cross the 32-item cross-encoder batches and d1's 16-question sets.
-                cand = candidates(pool[i], 33).tolist()
+                # Cross the 32-item cross-encoder batches or d1's 16-question sets.
+                candidate_count = 17 if key == "d2" else 33
+                cand = candidates(pool[i], candidate_count).tolist()
                 single_ids = [cand[0], cand[len(cand) // 2], cand[-1]]
                 batch, parts = scorer.score(fmt, task, query, cand)
                 reverse, _ = scorer.score(fmt, task, query, cand[::-1])

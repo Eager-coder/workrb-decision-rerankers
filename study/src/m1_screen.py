@@ -79,6 +79,7 @@ def smoke_checks(scorer, key, subset, data):
                     "max_reverse_delta": max(abs(batch[j] - reverse[j]) for j in cand),
                     "max_single_delta": max(abs(batch[j] - single[j]) for j in single_ids),
                 })
+                print(f"{key}/{fmt} {task}: {len(cand)}-candidate smoke check recorded", flush=True)
     write_atomic(OUT / "smoke" / f"order_{key}.json", json.dumps({"device": DEVICE, "checks": tests}, indent=2) + "\n")
 
 

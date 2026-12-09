@@ -1,0 +1,44 @@
+start 2026-12-09T19:46:14Z
+br rr house tau=1.000 maxdiff=0.0000
+br rr skillnorm tau=1.000 maxdiff=0.0000
+{"scorer": "br", "device": "cuda", "min_tau": 1.0, "stop_rule_triggered": false}
+Default prompt name is set to 'query'. This prompt applies unless overridden by `prompt`, `prompt_name`, or a method-specific prompt, including an empty prompt.
+qr rr house tau=0.982 maxdiff=0.0165
+qr rr skillnorm tau=0.980 maxdiff=0.0374
+{"scorer": "qr", "device": "cuda", "min_tau": 0.9799155230092197, "stop_rule_triggered": false}
+d2 gen house tau=1.000 maxdiff=0.0120
+d2 gen skillnorm tau=0.989 maxdiff=0.0112
+d2 gate house tau=0.985 maxdiff=0.0255
+d2 gate skillnorm tau=0.985 maxdiff=0.0350
+d2 score house tau=0.985 maxdiff=0.0228
+d2 score skillnorm tau=0.985 maxdiff=0.0233
+{"scorer": "d2", "device": "cuda", "min_tau": 0.9852941176470588, "stop_rule_triggered": false}
+g04 gen house tau=0.996 maxdiff=0.0083
+g04 gen skillnorm tau=0.989 maxdiff=0.0131
+g04 gate house tau=0.985 maxdiff=0.0261
+g04 gate skillnorm tau=0.996 maxdiff=0.0105
+g04 score house tau=0.989 maxdiff=0.0218
+g04 score skillnorm tau=0.989 maxdiff=0.0286
+{"scorer": "g04", "device": "cuda", "min_tau": 0.9848484848484849, "stop_rule_triggered": false}
+[transformers] `chunk_gated_delta_rule` is falling back to its reference PyTorch implementation because `flash-linear-attention` is either not installed or doesn't support the device or the arguments of the inputs. This is correct but much slower.
+g2 gen house tau=0.993 maxdiff=0.0105
+g2 gen skillnorm tau=0.995 maxdiff=0.0077
+g2 gate house tau=0.989 maxdiff=0.0166
+g2 gate skillnorm tau=0.992 maxdiff=0.0092
+g2 score house tau=0.992 maxdiff=0.0226
+g2 score skillnorm tau=0.992 maxdiff=0.0307
+{"scorer": "g2", "device": "cuda", "min_tau": 0.9886363636363638, "stop_rule_triggered": false}
+AGREEMENT_OK 19:47:12
+=== screen br 19:47:12
+{"scorer": "br", "format": "rr", "device": "cuda", "fingerprint": "f3991b471b5c14b353ba7e200f3cf9087450bbe7c55f62d4f3ae29a23a09a982", "k": 200, "queries": 60, "scored_pairs": 12000, "cache_hits": 0, "load_s": 1.9528133230001004, "runner_wall_s": 21.573312120000082, "inference_s": 21.43015465599865, "pairs_per_s": 559.9586280466251, "test_hours_K100": 0.09291361034880896, "test_hours_K200": 0.18582722069761792, "test_hours_K300": 0.2787408310464269, "macro_pool": 0.6398748624159802, "macro_lam0.0": 0.6323673986109275, "macro_lam0.3": 0.6484054738860857, "delta_lam0.0": -0.007507463805052739, "delta_lam0.3": 0.008530611470105476, "g1_threshold_met": false, "throughput_threshold_met": true, "screen_sha256": "83c78923417d81da76741ae2e10b933793d5090f85192177cbd306a0365b91c5"}
+=== screen qr 19:47:42
+{"scorer": "qr", "format": "rr", "device": "cuda", "fingerprint": "97019985b25dfe6bb090ef739d7ae1ca755ec496368c6e68ebc4e898699ce980", "k": 200, "queries": 60, "scored_pairs": 12000, "cache_hits": 0, "load_s": 0.9955260320000434, "runner_wall_s": 19.014416051000126, "inference_s": 18.866626231999817, "pairs_per_s": 636.0437659832745, "test_hours_K100": 0.08179905308457328, "test_hours_K200": 0.16359810616914655, "test_hours_K300": 0.24539715925371985, "macro_pool": 0.6398748624159802, "macro_lam0.0": 0.6602883878731983, "macro_lam0.3": 0.6721310772947824, "delta_lam0.0": 0.020413525457218085, "delta_lam0.3": 0.03225621487880215, "g1_threshold_met": true, "throughput_threshold_met": true, "screen_sha256": "d6d0ac68ad41764e8ee79acd05220e10aa1cbb533058b51512c131f3975cdf78"}
+=== screen d2 19:48:08
+{"scorer": "d2", "format": "gen", "device": "cuda", "fingerprint": "08e57682a4ab7c8c8e23c31aa9f652cc74c6223986318a19601f455bd4d461e0", "k": 200, "queries": 60, "scored_pairs": 12000, "cache_hits": 0, "load_s": 1.0667369540001346, "runner_wall_s": 31.939450551999926, "inference_s": 31.798338802000217, "pairs_per_s": 377.37820439994687, "test_hours_K100": 0.13786640874107964, "test_hours_K200": 0.2757328174821593, "test_hours_K300": 0.4135992262232389, "macro_pool": 0.6398748624159802, "macro_lam0.0": 0.673092298160281, "macro_lam0.3": 0.6936491463199124, "delta_lam0.0": 0.033217435744300805, "delta_lam0.3": 0.05377428390393213, "g1_threshold_met": true, "throughput_threshold_met": true, "screen_sha256": "8c1094c8cb16f78298fc92e361f428fabbe92bd089cec3c458a528a47b135bde"}
+{"scorer": "d2", "format": "gate", "device": "cuda", "fingerprint": "8deb8e8b793f3d5b206f62d371ea2e0a46dd0fd167171ed76ae6b739d737b316", "k": 200, "queries": 60, "scored_pairs": 12000, "cache_hits": 0, "load_s": 1.0667369540001346, "runner_wall_s": 110.71698103900007, "inference_s": 110.56542202999958, "pairs_per_s": 108.53302759287668, "test_hours_K100": 0.47937276727358613, "test_hours_K200": 0.9587455345471723, "test_hours_K300": 1.4381183018207586, "macro_pool": 0.6398748624159802, "macro_lam0.0": 0.6974933850855108, "macro_lam0.3": 0.7263164413777261, "delta_lam0.0": 0.0576185226695306, "delta_lam0.3": 0.08644157896174587, "g1_threshold_met": true, "throughput_threshold_met": true, "screen_sha256": "b8f19805082f99d8ee0633b406e9b099391fa7f67a5da4ebd9a0f4690efa7bc0"}
+{"scorer": "d2", "format": "score", "device": "cuda", "fingerprint": "576e015f1f4e26ce244d8d9e86922218933db2d01b21b08bb68b2eb371647ba8", "k": 200, "queries": 60, "scored_pairs": 12000, "cache_hits": 0, "load_s": 1.0667369540001346, "runner_wall_s": 67.78984263999996, "inference_s": 67.65504206900005, "pairs_per_s": 177.37037230368486, "test_hours_K100": 0.2933284578593451, "test_hours_K200": 0.5866569157186902, "test_hours_K300": 0.8799853735780353, "macro_pool": 0.6398748624159802, "macro_lam0.0": 0.6804884639278364, "macro_lam0.3": 0.712759246286611, "delta_lam0.0": 0.04061360151185611, "delta_lam0.3": 0.07288438387063079, "g1_threshold_met": true, "throughput_threshold_met": true, "screen_sha256": "018995fa57cc94e601fa347a593c9acf906a74514f674d43384b556dd7babc00"}
+=== screen g04 19:51:46
+{"scorer": "g04", "format": "gen", "device": "cuda", "fingerprint": "dd62760bbc8c2e6570dc43851422dc3ef90ff42c30682ee37dd8c83b83733a7f", "k": 200, "queries": 60, "scored_pairs": 12000, "cache_hits": 0, "load_s": 14.259431951000124, "runner_wall_s": 21.682770309000034, "inference_s": 21.525517602999344, "pairs_per_s": 557.4778837526272, "test_hours_K100": 0.09332707053337447, "test_hours_K200": 0.18665414106674894, "test_hours_K300": 0.2799812116001234, "macro_pool": 0.6398748624159802, "macro_lam0.0": 0.6538381306262363, "macro_lam0.3": 0.6956466383335964, "delta_lam0.0": 0.013963268210256063, "delta_lam0.3": 0.05577177591761617, "g1_threshold_met": true, "throughput_threshold_met": true, "screen_sha256": "26f8b37f23c2be947c7a83696f0677c7d2e43414e9266252a8c3bdee1ba23fa4"}
+{"scorer": "g04", "format": "gate", "device": "cuda", "fingerprint": "2a1621319c0bf93d658bceed081543a5fe5481e4d28585d5baae5b90c57cb34f", "k": 200, "queries": 60, "scored_pairs": 12000, "cache_hits": 0, "load_s": 14.259431951000124, "runner_wall_s": 62.70639803600011, "inference_s": 62.52720395300025, "pairs_per_s": 191.91646581574358, "test_hours_K100": 0.27109595602770714, "test_hours_K200": 0.5421919120554143, "test_hours_K300": 0.8132878680831214, "macro_pool": 0.6398748624159802, "macro_lam0.0": 0.6595069602704267, "macro_lam0.3": 0.7104381740170902, "delta_lam0.0": 0.019632097854446418, "delta_lam0.3": 0.07056331160110996, "g1_threshold_met": true, "throughput_threshold_met": true, "screen_sha256": "cc03df98b200502deac06321f8f16d12e102deecde603c3d324fb978f2f76da2"}
+{"scorer": "g04", "format": "score", "device": "cuda", "fingerprint": "aeff2f920e32b3f761c97935282e230c0d5dd2ed4d6ed867205f08a6423e1fbd", "k": 200, "queries": 60, "scored_pairs": 12000, "cache_hits": 0, "load_s": 14.259431951000124, "runner_wall_s": 31.96244245899993, "inference_s": 31.815920558000016, "pairs_per_s": 377.169661903202, "test_hours_K100": 0.13794263704892137, "test_hours_K200": 0.27588527409784275, "test_hours_K300": 0.4138279111467641, "macro_pool": 0.6398748624159802, "macro_lam0.0": 0.6570723653934182, "macro_lam0.3": 0.707428686526299, "delta_lam0.0": 0.01719750297743794, "delta_lam0.3": 0.06755382411031874, "g1_threshold_met": true, "throughput_threshold_met": true, "screen_sha256": "ddfc1fb24bd1d3cf838f1da2b45b276e0f1a6627814b8ca12a49fa05e30cbd70"}
+=== screen g2 19:54:02

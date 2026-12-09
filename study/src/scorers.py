@@ -93,7 +93,7 @@ class D1Scorer:
     def __init__(self, key: str):
         from transformers import AutoModel
         self.model = AutoModel.from_pretrained(snapshot(key), trust_remote_code=True,
-                                               dtype=torch.bfloat16).to(DEVICE).eval()
+                                               dtype=torch.bfloat16, use_kernels=False).to(DEVICE).eval()
 
     def score(self, fmt, task, query, cand):
         lab, desc = skills()
@@ -167,9 +167,15 @@ def _digest(value):
 
 
 def fingerprint(key, fmt, workload, k):
-    from importlib.metadata import version
+    from importlib.metadata import PackageNotFoundError, version
 
     paths = [Path(__file__), Path(Q.__file__), ROOT / "out" / "manifest.json"]
+    versions = {name: version(name) for name in ("torch", "transformers", "sentence-transformers")}
+    for name in ("kernels", "torchvision", "Pillow"):
+        try:
+            versions[name] = version(name)
+        except PackageNotFoundError:
+            versions[name] = None
     return _digest({
         "model": REVS[key],
         "format": fmt,
@@ -177,7 +183,9 @@ def fingerprint(key, fmt, workload, k):
         "k": k,
         "device": DEVICE,
         "platform": platform.platform(),
-        "versions": {name: version(name) for name in ("torch", "transformers", "sentence-transformers")},
+        "versions": versions,
+        "mps_cpu_fallback": os.environ.get("PYTORCH_ENABLE_MPS_FALLBACK"),
+        "use_hub_kernels": os.environ.get("USE_HUB_KERNELS"),
         "files": [hashlib.sha256(path.read_bytes()).hexdigest() for path in paths],
     })
 
@@ -205,6 +213,8 @@ def score_query(scorer, key, fmt, fingerprint_id, task, qid, query, candidates):
             raise ValueError(f"Wrong query or candidate order in {path}")
         if len(record["scores"]) != len(cand) or not np.isfinite(record["scores"]).all():
             raise ValueError(f"Invalid scores in {path}")
+        if not np.isfinite(record["inference_s"]) or record["inference_s"] <= 0:
+            raise ValueError(f"Invalid inference duration in {path}")
         return record, True
 
     started = time.perf_counter()

@@ -1,9 +1,9 @@
 """Run registered validation screens and record uncached inference timings on the MPS device."""
 import argparse
+import hashlib
 import json
 import math
 import time
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -62,10 +62,12 @@ def smoke_checks(scorer, key, subset, data):
                 qid = subset[task][0]
                 i = pos[qid]
                 query = rec["queries"][i]
-                cand = candidates(pool[i], 3).tolist()
+                # Cross the 32-item cross-encoder batches and d1's 16-question sets.
+                cand = candidates(pool[i], 33).tolist()
+                single_ids = [cand[0], cand[len(cand) // 2], cand[-1]]
                 batch, parts = scorer.score(fmt, task, query, cand)
                 reverse, _ = scorer.score(fmt, task, query, cand[::-1])
-                single = {j: scorer.score(fmt, task, query, [j])[0][j] for j in cand}
+                single = {j: scorer.score(fmt, task, query, [j])[0][j] for j in single_ids}
                 if set(batch) != set(reverse) or set(batch) != set(cand):
                     raise ValueError(f"{key}/{fmt} returned the wrong set of candidates")
                 if not all(math.isfinite(x) and 0 <= x <= upper for x in (*batch.values(), *reverse.values(), *single.values())):
@@ -73,9 +75,9 @@ def smoke_checks(scorer, key, subset, data):
                 tests.append({
                     "format": fmt, "task": task, "qid": qid, "candidates": cand,
                     "batch": [batch[j] for j in cand], "reverse": [reverse[j] for j in cand],
-                    "single": [single[j] for j in cand], "gate_parts": [parts[j] for j in cand] if parts else [],
+                    "single_ids": single_ids, "single": [single[j] for j in single_ids], "gate_parts": [parts[j] for j in cand] if parts else [],
                     "max_reverse_delta": max(abs(batch[j] - reverse[j]) for j in cand),
-                    "max_single_delta": max(abs(batch[j] - single[j]) for j in cand),
+                    "max_single_delta": max(abs(batch[j] - single[j]) for j in single_ids),
                 })
     write_atomic(OUT / "smoke" / f"order_{key}.json", json.dumps({"device": DEVICE, "checks": tests}, indent=2) + "\n")
 
@@ -83,7 +85,7 @@ def smoke_checks(scorer, key, subset, data):
 def run(scorer, key, fmt, k, subset, data, load_s, limit):
     started = time.perf_counter()
     workload = "registered" if limit is None else f"smoke-{limit}"
-    dest = OUT if limit is None and k == 200 else OUT / (f"k{k}" if limit is None else workload)
+    dest = OUT if limit is None and k == 200 else OUT / (f"k{k}" if limit is None else f"{workload}-k{k}")
     fingerprint_id = fingerprint(key, fmt, workload, k)
     rows = []
     for task, qids in subset.items():
@@ -106,7 +108,10 @@ def run(scorer, key, fmt, k, subset, data, load_s, limit):
     if observed != expected:
         raise ValueError("Screen output does not match the requested validation query IDs")
     pairs = len(df) * k
-    seconds = float(df["inference_s"].sum())
+    times = df["inference_s"]
+    if not all(math.isfinite(seconds) and seconds > 0 for seconds in times):
+        raise ValueError("Every query needs a strictly positive inference time")
+    seconds = math.fsum(times)
     metrics = ["pool", *(f"lam{lam}" for lam in LAMS)]
     macro = df.groupby("task")[metrics].mean().mean()
     if not np.isfinite(df[metrics].to_numpy()).all() or not math.isfinite(seconds) or seconds <= 0:
@@ -122,7 +127,9 @@ def run(scorer, key, fmt, k, subset, data, load_s, limit):
         "g1_threshold_met": limit is None and k == 200 and max(delta.values()) >= 0.03,
         "throughput_threshold_met": limit is None and projected[f"test_hours_K{k}"] <= MAX_TEST_HOURS,
     }
-    write_atomic(dest / f"screen_{key}_{fmt}.csv", df.to_csv(index=False))
+    csv_text = df.to_csv(index=False)
+    result["screen_sha256"] = hashlib.sha256(csv_text.encode()).hexdigest()
+    write_atomic(dest / f"screen_{key}_{fmt}.csv", csv_text)
     write_atomic(dest / f"timing_{key}_{fmt}.json", json.dumps(result, indent=2) + "\n")
     print(json.dumps(result), flush=True)
 

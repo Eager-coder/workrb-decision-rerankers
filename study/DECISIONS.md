@@ -84,3 +84,15 @@ Verdict PASS WITH FINDINGS; every M0 number independently reproduced (raw parque
   four tasks; the best ≤ 2.5B scorer × format must beat P2 alone by ≥ 0.03 in either λ.
 - **Precision/device:** decision models and Qwen3-Reranker in bf16 on MPS, bge in fp32 on MPS; batch composition can
   move probabilities slightly (GLiDE card); all scores cached per (model, format, query id, skill index).
+
+## M1 implementation checks before the registered screen
+- The screen requires MPS. A query's cached timing measures its original, synchronized inference call. The
+  cache fingerprints the ordered candidate batch, model revision, prompt and adapter source, and runtime.
+  Partial runs have their own output paths. For G1, the gate verifies all 60 registered query IDs, positive
+  per-query durations, and matching MPS timing metadata before recomputing metrics. It reports the registered
+  K=200 quality threshold and the combined quality and throughput eligibility verdict. K=100 timing is
+  measured separately for configurations that exceed the 14-hour projection at K=200.
+- D2 requires torchvision and Pillow even with text-only inputs. Its pinned vendored LFM3 code fails to
+  import with the optional Hub kernels package in the original environment. Run D2 in a separate environment
+  built from the same lock with the optional `kernels` line omitted, and request `use_kernels=False`.
+  D2 keeps its pinned checkpoint, native scorer, default question grouping, bf16, and MPS.

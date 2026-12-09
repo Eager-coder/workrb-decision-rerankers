@@ -1,0 +1,99 @@
+{
+  "request": {
+    "model": "nace-ai/drex-v1.5",
+    "state": "Job-ad text: Write SQL queries to retrieve records for reports.",
+    "questions": {
+      "gen": {
+        "type": "noul",
+        "instructions": "Does this job-ad text require or clearly imply the following skill?\nSkill: write SQL queries: Use Structured Query Language to retrieve records from a database."
+      },
+      "gate_1": {
+        "type": "noul",
+        "instructions": "Does the following skill belong to the same occupational field as the work described in this job-ad text?\nSkill: write SQL queries: Use Structured Query Language to retrieve records from a database."
+      },
+      "gate_2": {
+        "type": "noul",
+        "instructions": "Is the activity of the following skill mentioned in, or directly implied by, this job-ad text?\nSkill: write SQL queries: Use Structured Query Language to retrieve records from a database."
+      },
+      "gate_3": {
+        "type": "noul",
+        "instructions": "Does the following skill match what this job-ad text describes at the right level of detail, neither much broader nor much narrower?\nSkill: write SQL queries: Use Structured Query Language to retrieve records from a database."
+      },
+      "score": {
+        "type": "score",
+        "instructions": "How well does the following skill match this job-ad text?\nSkill: write SQL queries: Use Structured Query Language to retrieve records from a database.",
+        "criteria": [
+          "unrelated: the skill has nothing to do with the work described",
+          "plausible: the skill fits the same occupational field, but the text does not point to it",
+          "related: the text points to this kind of activity, but the skill is much broader or much narrower",
+          "implied: the text strongly implies the skill without stating it",
+          "explicit: the text states or clearly demonstrates the skill"
+        ]
+      }
+    },
+    "provider": {
+      "allow_fallbacks": false
+    }
+  },
+  "provider": "DeepInfra",
+  "answers": {
+    "gen": {
+      "type": "noul",
+      "noul": 0.9937
+    },
+    "gate_1": {
+      "type": "noul",
+      "noul": 0.997
+    },
+    "gate_2": {
+      "type": "noul",
+      "noul": 0.9978
+    },
+    "gate_3": {
+      "type": "noul",
+      "noul": 0.9961
+    },
+    "score": {
+      "type": "score",
+      "score": 3.9163,
+      "legend": {
+        "0": "unrelated: the skill has nothing to do with the work described",
+        "1": "plausible: the skill fits the same occupational field, but the text does not point to it",
+        "2": "related: the text points to this kind of activity, but the skill is much broader or much narrower",
+        "3": "implied: the text strongly implies the skill without stating it",
+        "4": "explicit: the text states or clearly demonstrates the skill"
+      },
+      "probabilities": {
+        "0": 0.0008,
+        "1": 0.0063,
+        "2": 0.0236,
+        "3": 0.0143,
+        "4": 0.955
+      },
+      "confidence": 0.9303
+    }
+  },
+  "usage": {
+    "input_tokens": 317,
+    "output_tokens": 284,
+    "cost": 1.268e-05,
+    "is_byok": false,
+    "cost_details": {
+      "upstream_inference_cost": 1.268e-05,
+      "upstream_inference_prompt_cost": 1.268e-05,
+      "upstream_inference_completions_cost": 0
+    }
+  },
+  "checks": {
+    "all_answer_ids": true,
+    "yes_probabilities": true,
+    "ordinal_answer_fields": [
+      "confidence",
+      "legend",
+      "probabilities",
+      "score",
+      "type"
+    ],
+    "cost_reported": true
+  }
+}

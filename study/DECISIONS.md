@@ -144,3 +144,22 @@ coupon, $50) pays for one rented GPU.
   re-run in that env (the no-fla result is kept as `gpu_agreement_g2_nofla.json`); the cache fingerprint now includes
   the fla version, and any partial no-fla GLiDE-2B cache is deleted before the screen. Other scorers are unaffected
   (no linear-attention layers).
+
+## 2026-12-10 — M2 grid implementation rules (before any M2 run; run only if G1 passes)
+- Script `src/m2_grid.py`, tested on synthetic scorers: an echo scorer reproduces the pools alone (P1 0.6416,
+  P2 0.6499) and an oracle scorer reproduces the M0 ceilings (P2 K=200 0.8990, K=100 0.7976).
+- **Scoring:** order-invariant scorers (bge, Qwen3-Reranker, both GLiDE; reversal-tested in M1) score, per validation
+  query, one batch = union of P2 and P1 top-Kmax (P2 order, then P1-only items); every (pool, K ≤ Kmax) reads its
+  scores from it. d1 (order/grouping-dependent) scores one batch per (pool, K) in that pool's own order — the same
+  batches it would see at test time.
+- **K grid:** {100, 200}; plus 300 for a scorer × format whose M1 GPU throughput projects its full test run at
+  K = 300 within 14 h (A0 rule 8). A scorer × format projected over 14 h at K = 200 gets {100} only; over 14 h at
+  K = 100 it is dropped (reported).
+- **Formats entering M2:** all registered formats of all five scorers that pass the throughput rule, whether or not
+  each one passed G1 individually (G1 is a single go/no-go for the study, PLAN §5).
+- **Selection (frozen proposal):** per scorer × format, best validation macro (four tasks) over pool × K × λ; within
+  0.005 of the best → smallest K, then P1, then highest macro, then smaller λ. H1 configuration = best frozen
+  configuration overall; within 0.005 → smaller total parameters (parameter counts from the weight files:
+  bge 0.568B, Qwen3-Reranker 0.596B, GLiDE-0.4B 0.395B, GLiDE-2B 1.882B, d1-2B 1.918B incl. 0.189B unused vision
+  tower; pools P1 0.110B, P2 0.219B). H4 pair: GLiDE-0.4B frozen vs the better frozen of bge / Qwen3-Reranker.
+- The freeze itself (`out/frozen/FROZEN.json`) is written only after the author approves the proposal.

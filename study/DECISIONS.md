@@ -69,3 +69,18 @@ Verdict PASS WITH FINDINGS; every M0 number independently reproduced (raw parque
    perfect scorer). K = 300 has ceiling 0.929. **Rule fixed now:** a scorer's K grid becomes {100, 200, 300} if its
    M1 throughput puts the full test run at K = 300 within the 14-h limit; otherwise {100, 200}. Same tie rule
    (smaller K wins within 0.005).
+
+## 2026-12-10 — M1 questions, subset and readouts (before any scorer is run on any query)
+- **Question wording** fixed in `src/questions.py` (committed with this entry): two wordings (job-ad text / skill term);
+  skill shown as "label: description" from the benchmark corpus.
+- **Third format Q-score added** (one `score` question with five ordered levels, s = expected level). Both GLiDE and
+  d1 offer a native ordered-score question type; it is the most direct match to graded relevance and costs one pass
+  like Q-gen. It joins the validation grid (PLAN §5) as a third question format; H2 stays Q-gen vs Q-gate; Q-score is
+  reported for every decision model. It shares the circularity of Q-gate (it paraphrases the grade definitions).
+- **Readouts:** Q-gen and Q-gate use P(yes) (`noul`); Q-score uses `expected_level` (GLiDE) or the probability-weighted
+  level (d1); stock rerankers use P(relevant) (bge: sigmoid of the logit; Qwen3-Reranker: softmax over yes/no).
+- **Subset for G1:** `src/subset.py`, 15 validation queries per task (60), seed 20261210, drawn by id without labels
+  (`out/m1/subset_qids.json`). G1 is judged on the subset at K = 200 with λ = 0 and λ = 0.3 (pool P2), macro over the
+  four tasks; the best ≤ 2.5B scorer × format must beat P2 alone by ≥ 0.03 in either λ.
+- **Precision/device:** decision models and Qwen3-Reranker in bf16 on MPS, bge in fp32 on MPS; batch composition can
+  move probabilities slightly (GLiDE card); all scores cached per (model, format, query id, skill index).

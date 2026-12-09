@@ -163,3 +163,26 @@ coupon, $50) pays for one rented GPU.
   bge 0.568B, Qwen3-Reranker 0.596B, GLiDE-0.4B 0.395B, GLiDE-2B 1.882B, d1-2B 1.918B incl. 0.189B unused vision
   tower; pools P1 0.110B, P2 0.219B). H4 pair: GLiDE-0.4B frozen vs the better frozen of bge / Qwen3-Reranker.
 - The freeze itself (`out/frozen/FROZEN.json`) is written only after the author approves the proposal.
+
+## 2026-12-10 ~01:30 — responses to result audit A1 (`review/RESULT_AUDIT_M1.md`), before the M2 selection
+Verdict PASS WITH FINDINGS; all 11 screens recomputed from raw GPU scores (max diff 3.3e-16); G1 robust
+(bootstrap 95% CIs of the top gains exclude 0.08).
+1. (major, ties) bf16 readouts tie often (Qwen3-Reranker 73 % of candidates, d1 Q-gen 67 %, GLiDE Q-gen 15–23 %).
+   **Kept bf16** (vendor default, the deployed setting); ties fall to pool order by the registered rule (λ > 0 breaks
+   them the same way). Reported: tie rate per scorer × format; exploratory † fp32-readout check on the 60-query
+   subset for Qwen3-Reranker and d1 Q-gen after M3 (not used for any selection).
+2. (major, λ scale) Scores live on [0,1] (gen, rerankers), [0,3] (gate), [0,4] (score), so one λ means different
+   weights. **H2 and every format comparison are made at each format's own frozen (pool, K, λ)**, not at a shared λ.
+   PLAN §2 H2 wording "(same model, K, λ)" is replaced by "same model, each format at its own frozen configuration".
+3. (major, batch) bf16 scores move up to ~0.02 with batch composition. **The test run uses exactly the M2 batch
+   procedure**: order-invariant scorers score the union of P2 and P1 top-300 per query (P2 order, then P1-only
+   items), and the frozen (pool, K) reads its candidates from that batch; d1 scores the frozen (pool, K) batch in pool
+   order (as in M2). Validation and test therefore see identical batch construction. Reported: M1-vs-M2 score
+   agreement on the 60 subset queries.
+4. (minor) Code identity per run is carried by the fingerprint (hashes of `scorers.py`, `questions.py`, manifest);
+   from M2 on, run logs also record the uploaded code archive's git commit.
+5. (minor) Disclosure: the M2 rules (03e1204f, 00:50) were committed after the bge and Qwen M1 screens were visible
+   (00:47–00:48 UTC+5); they fix no choice that depends on those results. Correction: the fla entry above says
+   "~01:00"; it was committed at 00:48 (142ede5a), before the GLiDE-2B screen (00:55).
+6. (minor) Subset deltas are noisy (Qwen3-Reranker P(Δ ≥ 0.03) = 0.66); λ was the better of two. Selection and all
+   claims rely on the full validation (M2) and test (M3), not on M1.

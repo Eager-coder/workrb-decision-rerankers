@@ -43,3 +43,18 @@ The independent rankings gave the same candidate triplets for the two registered
 - Full-grid independent scoring and freeze verification belong to A2. Test evaluation belongs to A3.
 
 Scratch checks exited 0. Local logs are `/private/tmp/article3-a1-independent.88pyeA` (subset, baseline, Drex), `/private/tmp/article3-a1-smoke.zIQ1y8` (original smoke), `/private/tmp/article3-a1-adapters.UDZbvR` (adapter and fusion), `/private/tmp/article3-a1-gate.SGog5j` (original gate findings), `/private/tmp/article3-a1-remediation-gate.P3fbIZ` (remediated gate), `/private/tmp/article3-a1-remediation-smoke.DhgHde` (expanded workload and inversion probe), and `/private/tmp/article3-a1-cache.y4feuQ` (cache behavior).
+
+## Addendum — 2026-12-09, expanded stock-reranker smoke
+
+Verified the BGE and Qwen MPS artifacts committed at `695c6c46`. All six validation input hashes matched the manifest. Independently rebuilding P2 reproduced the 33 candidate IDs and their order for each House and SkillNorm query. The singleton probes match candidate positions 0, 16, and 32. All four reversed batches preserved every score exactly and produced zero rank inversions.
+
+| Model | House max absolute singleton delta | SkillNorm max absolute singleton delta |
+| --- | ---: | ---: |
+| BGE | 2.33e−10 | 1.19e−7 |
+| Qwen | 0.0007444 | 0.0238564 |
+
+Replacing the three batched scores with their measured singleton scores preserved the full 33-item order in each comparison. The stock-reranker portion of finding 3 is verified. Expanded GLiDE and D2 evidence and the full screens remain pending. CPU-only check exited 0. Log `/private/tmp/article3-a1-stock33.2lJVBc`.
+
+## Addendum — 2026-12-09, expanded GLiDE-0.4B smoke
+
+The staged MPS artifact `order_g04.json` matched all 33 independently reconstructed P2 candidate IDs for both tasks in each of the three formats. All 66 saved Q-gate scores matched their three probability components. Reversing each of the six batches preserved every candidate score exactly and yielded zero rank inversions at both λ values. The maximum absolute singleton differences for Q-gen, Q-gate, and Q-score were 0.004708, 0.020097, and 0.015015, respectively. Replacing the three sampled batched scores with singleton scores preserved every rank at λ = 0. At λ = 0.3 it caused one adjacent swap per Q-score query (House candidate 11782 moved from 4 to 3, SkillNorm candidate 943 moved from 33 to 32). This measures sensitivity to batch composition. Expanded G2 and D2 runs and complete screens remain pending. CPU check exited 0. Log `/private/tmp/article3-a1-g0433.WnXzqA`.

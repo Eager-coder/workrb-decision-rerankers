@@ -112,3 +112,5 @@ same-order repeat reproduced every score exactly. Rule:
   enter any selection or gate.
 - The paper reports the order/grouping dependence as a property of d1 (GLiDE and both stock rerankers were
   order-invariant in the same check).
+- (2026-12-10, environment) `transformers` 5.27 depends on `kernels`, so omitting the line from the lock does not
+  remove it; `.venv-d2` is built from the lock and then `pip uninstall kernels`. d1-2B then loads on MPS (≈50 s).

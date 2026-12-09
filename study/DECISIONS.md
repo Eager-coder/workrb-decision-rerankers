@@ -198,3 +198,14 @@ Verdict PASS WITH FINDINGS; all 11 screens recomputed from raw GPU scores (max d
 - Use: the test run is split by scorer × format between A and B (each GPU runs one job at a time, so per-job
   throughput stays clean); which machine ran each job is recorded in its log. Throughput claims keep using the M1
   timings.
+
+## 2026-12-10 ~04:30 — FREEZE (author approved: "Approve, full run"; before any test metric of M1–M3 configurations)
+- Frozen settings = `out/m2/frozen_proposal.json` (registered rule; re-derived by A2), written with roles to
+  `out/frozen/FROZEN.json`.
+- Gap completions (A2 findings 1–2), as proposed in `review/FREEZE_PROPOSAL.md`: (a) ties within 0.005 not resolved
+  by K / model / pool → higher validation macro: **H1 = GLiDE-2B score (P1, K 300, λ 0.1)**; (b) **H4 = GLiDE-0.4B gen
+  vs Qwen3-Reranker-0.6B**, other GLiDE-0.4B formats reported only; (c) **H2 decided by the test point estimate**
+  gain(gen)/gain(gate) ≥ 0.80 for GLiDE-2B, each at its own frozen configuration, 95% CI and gen/score ratio
+  reported; (d) M3 logs record git HEAD, dirty flag and file hashes; macro uses nanmean with n.
+- Scope: **all 11 configurations** on the full test set (1,873 queries), one run each, split over machines A and B
+  as in FROZEN.json; B re-checked against A after restart before use. Batch procedure = M2 (A1 response 3).

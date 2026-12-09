@@ -1,0 +1,160 @@
+{
+ "frozen_at": "2026-12-10",
+ "approved_by": "author (chat, 2026-12-10: 'Approve, full run')",
+ "configs": {
+  "br_rr": {
+   "scorer": "br",
+   "format": "rr",
+   "pool": "P2",
+   "K": 100,
+   "lam": 0.3,
+   "val_macro": 0.6585709413244436,
+   "val_pool_alone": 0.6499080475694881,
+   "val_gain": 0.008662893754955547
+  },
+  "d2_gate": {
+   "scorer": "d2",
+   "format": "gate",
+   "pool": "P2",
+   "K": 300,
+   "lam": 0.1,
+   "val_macro": 0.7353488757637778,
+   "val_pool_alone": 0.6499080475694881,
+   "val_gain": 0.08544082819428978
+  },
+  "d2_gen": {
+   "scorer": "d2",
+   "format": "gen",
+   "pool": "P1",
+   "K": 300,
+   "lam": 0.1,
+   "val_macro": 0.7223769426418072,
+   "val_pool_alone": 0.6416208004672125,
+   "val_gain": 0.0807561421745947
+  },
+  "d2_score": {
+   "scorer": "d2",
+   "format": "score",
+   "pool": "P1",
+   "K": 300,
+   "lam": 0.1,
+   "val_macro": 0.7205595028460615,
+   "val_pool_alone": 0.6416208004672125,
+   "val_gain": 0.07893870237884903
+  },
+  "g04_gate": {
+   "scorer": "g04",
+   "format": "gate",
+   "pool": "P1",
+   "K": 300,
+   "lam": 0.3,
+   "val_macro": 0.7204481167977985,
+   "val_pool_alone": 0.6416208004672125,
+   "val_gain": 0.07882731633058604
+  },
+  "g04_gen": {
+   "scorer": "g04",
+   "format": "gen",
+   "pool": "P1",
+   "K": 300,
+   "lam": 0.1,
+   "val_macro": 0.7248025310569572,
+   "val_pool_alone": 0.6416208004672125,
+   "val_gain": 0.08318173058974476
+  },
+  "g04_score": {
+   "scorer": "g04",
+   "format": "score",
+   "pool": "P2",
+   "K": 300,
+   "lam": 0.1,
+   "val_macro": 0.7235819974314499,
+   "val_pool_alone": 0.6499080475694881,
+   "val_gain": 0.07367394986196185
+  },
+  "g2_gate": {
+   "scorer": "g2",
+   "format": "gate",
+   "pool": "P1",
+   "K": 300,
+   "lam": 0.1,
+   "val_macro": 0.7543811283123338,
+   "val_pool_alone": 0.6416208004672125,
+   "val_gain": 0.11276032784512136
+  },
+  "g2_gen": {
+   "scorer": "g2",
+   "format": "gen",
+   "pool": "P1",
+   "K": 300,
+   "lam": 0.1,
+   "val_macro": 0.7395854234453368,
+   "val_pool_alone": 0.6416208004672125,
+   "val_gain": 0.09796462297812436
+  },
+  "g2_score": {
+   "scorer": "g2",
+   "format": "score",
+   "pool": "P1",
+   "K": 300,
+   "lam": 0.1,
+   "val_macro": 0.757313588768282,
+   "val_pool_alone": 0.6416208004672125,
+   "val_gain": 0.11569278830106955
+  },
+  "qr_rr": {
+   "scorer": "qr",
+   "format": "rr",
+   "pool": "P2",
+   "K": 200,
+   "lam": 0.3,
+   "val_macro": 0.6826982691995157,
+   "val_pool_alone": 0.6499080475694881,
+   "val_gain": 0.03279022163002765
+  }
+ },
+ "roles": {
+  "H1": "g2_score",
+  "H2": {
+   "model": "g2",
+   "gen": "g2_gen",
+   "gate": "g2_gate",
+   "rule": "test point estimate gain(gen)/gain(gate) >= 0.80, each over its own pool alone; 95% CI reported; gen/score ratio also reported"
+  },
+  "H4": {
+   "decision": "g04_gen",
+   "stock": "qr_rr",
+   "rule": "paired 95% bootstrap CI of macro difference excludes 0"
+  },
+  "H3": "computed for H1 configuration (g2_score)"
+ },
+ "selection_rule_completion": "within 0.005 ties not resolved by K/model/pool -> higher validation macro (DECISIONS 2026-12-10 freeze)",
+ "test_batch_procedure": "order-invariant scorers (br, qr, g04, g2): one batch per query = P2 top-300 then P1-top-300 items not in it (P1 order), frozen (pool,K) candidates read from it; d2: frozen (pool,K) candidates in pool order, native grouping",
+ "test_run": {
+  "scope": "all 11",
+  "machines": {
+   "A": [
+    "g2_gate",
+    "d2_gate",
+    "d2_gen",
+    "g04_score",
+    "qr_rr"
+   ],
+   "B": [
+    "g2_score",
+    "g2_gen",
+    "g04_gate",
+    "d2_score",
+    "g04_gen",
+    "br_rr"
+   ]
+  }
+ },
+ "metric": "nDCG@100, gain 2^g-1, per-task mean, macro = mean over 5 test tasks; nanmean with n reported",
+ "inputs_sha256": {
+  "out/m2/grid.csv": "6a4f57aa71b42ca9aab434287cbed9922b5dddb53a4d8d6dfa7f02bada6a7fc3",
+  "out/m2/frozen_proposal.json": "172805e1b571c88689c669ac3a0691679ef6e9d3b30412d7a65332de274dd86f",
+  "out/m2/scores_sha256.txt": "5043a0151c8b18fb6a5cf1870cbacf226bfdec5e3c4b75fb1845cbdedeb809e7",
+  "out/manifest.json": "d606a7ccb41bae9ffbf17462d8a4865c331b17578d750b04f5baf13e54d0e720"
+ }
+}

@@ -186,3 +186,15 @@ Verdict PASS WITH FINDINGS; all 11 screens recomputed from raw GPU scores (max d
    "~01:00"; it was committed at 00:48 (142ede5a), before the GLiDE-2B screen (00:55).
 6. (minor) Subset deltas are noisy (Qwen3-Reranker P(Δ ≥ 0.03) = 0.66); λ was the better of two. Selection and all
    claims rely on the full validation (M2) and test (M3), not on M1.
+
+## 2026-12-10 ~03:15 — two identical L40S for the test run (author approved "Yes, set it up"; before any test run)
+- Second instance `art3-l40s-b`: same Brev type `l40s-48gb.1x` (Crusoe, $1.74/h), same driver 565.57, same envs
+  (`setup.sh` incl. `.venv-g2` with flash-linear-attention 0.5.2), same code archive (git HEAD) and pinned snapshots;
+  `manifest check` passed. Device name is identical, so cache fingerprints are shared.
+- **Agreement rule, fixed before it is measured** (`src/gpu_pair.py`): machine B re-scores, for every scorer × format,
+  2 M1-screen batches per validation task that machine A scored (8 batches per configuration, A's cache copied
+  over). B is used only if every batch has Kendall τ ≥ 0.99 and max |diff| ≤ 0.01 against A; otherwise all registered
+  runs stay on machine A. Results in `out/m1/gpu_pair_<scorer>.json`.
+- Use: the test run is split by scorer × format between A and B (each GPU runs one job at a time, so per-job
+  throughput stays clean); which machine ran each job is recorded in its log. Throughput claims keep using the M1
+  timings.

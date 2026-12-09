@@ -114,3 +114,21 @@ same-order repeat reproduced every score exactly. Rule:
   order-invariant in the same check).
 - (2026-12-10, environment) `transformers` 5.27 depends on `kernels`, so omitting the line from the lock does not
   remove it; `.venv-d2` is built from the lock and then `pip uninstall kernels`. d1-2B then loads on MPS (≈50 s).
+
+## 2026-12-10 — scoring hardware moves to one rented GPU (before any registered screen run)
+Reason: measured Mac (M2, MPS) rates (bge 46, Qwen3-Reranker 8.6, GLiDE-0.4B ≈ 11.5 pairs/s on 4 queries) put the
+registered grid and test runs at several days, beyond the deadline. The author's NVIDIA Brev credit (HackAlem AI
+coupon, $50) pays for one rented GPU.
+- **All registered scoring** (M1 60-query screen, M2 validation grid, M3 test) runs on **one Brev instance type
+  (NVIDIA L40S, CUDA, bf16 as before)**, Linux, the same pinned model revisions, question wording and code; Python
+  packages from `requirements.lock` with CUDA wheels of the same versions; d1 in its own env without `kernels`
+  (`use_kernels=False`), as on the Mac. If the L40S type is unavailable, one other bf16 GPU type is used for all runs
+  and named here before use.
+- **Mac efficiency** (PLAN §6 "MacBook wall-clock") is reported from MPS timing runs (`--limit` runs on the same
+  subset queries), not from the GPU; GPU throughput is reported separately.
+- **Agreement check before the registered screen:** the Codex MPS smoke batches (`out/m1/smoke/order_*.json`) are
+  re-scored on the GPU; max absolute score differences and rank agreement are reported. Not a gate; if a scorer's
+  GPU and Mac rankings disagree grossly (Kendall τ < 0.8 on any smoke batch), work stops and the author decides.
+- **Throughput rule** (14 h per configuration's full test run) is applied to the GPU rates.
+- **Spend:** Brev usage is logged in `SPEND.md` (separate line, paid from the coupon, not the $10 API cap); the instance
+  is stopped when idle; stop and ask the author if Brev spend would exceed $30.

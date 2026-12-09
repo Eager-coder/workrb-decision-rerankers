@@ -25,7 +25,7 @@ def read_result(directory, key, fmt, k, subset):
     columns = ("pool", "lam0.0", "lam0.3")
     values = [{column: float(row[column]) for column in columns} for row in rows]
     seconds = math.fsum(float(row["inference_s"]) for row in rows)
-    if not all(math.isfinite(v) and 0 <= v <= 1 + 1e-12 for row in values for v in row):
+    if not all(math.isfinite(v) and 0 <= v <= 1 + 1e-12 for row in values for v in row.values()):
         raise ValueError(f"Invalid nDCG in {path}")
     if not math.isfinite(seconds) or seconds <= 0:
         raise ValueError(f"Invalid inference timing in {path}")

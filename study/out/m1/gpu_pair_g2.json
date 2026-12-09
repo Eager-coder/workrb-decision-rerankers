@@ -1,0 +1,226 @@
+{
+  "scorer": "g2",
+  "device": "cuda",
+  "checks": [
+    {
+      "format": "gate",
+      "task": "house",
+      "qid": "s00020",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gate",
+      "task": "house",
+      "qid": "s00053",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gate",
+      "task": "skillnorm",
+      "qid": "s00008",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gate",
+      "task": "skillnorm",
+      "qid": "s00000",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gate",
+      "task": "skillskape",
+      "qid": "s00053",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gate",
+      "task": "skillskape",
+      "qid": "s00062",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gate",
+      "task": "tech",
+      "qid": "s00070",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gate",
+      "task": "tech",
+      "qid": "s00000",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gen",
+      "task": "house",
+      "qid": "s00020",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 0.9999999999999998
+    },
+    {
+      "format": "gen",
+      "task": "house",
+      "qid": "s00053",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gen",
+      "task": "skillnorm",
+      "qid": "s00008",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gen",
+      "task": "skillnorm",
+      "qid": "s00000",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gen",
+      "task": "skillskape",
+      "qid": "s00053",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gen",
+      "task": "skillskape",
+      "qid": "s00062",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gen",
+      "task": "tech",
+      "qid": "s00070",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "gen",
+      "task": "tech",
+      "qid": "s00000",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 0.9999999999999998
+    },
+    {
+      "format": "score",
+      "task": "house",
+      "qid": "s00020",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "score",
+      "task": "house",
+      "qid": "s00053",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "score",
+      "task": "skillnorm",
+      "qid": "s00008",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "score",
+      "task": "skillnorm",
+      "qid": "s00000",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "score",
+      "task": "skillskape",
+      "qid": "s00053",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "score",
+      "task": "skillskape",
+      "qid": "s00062",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "score",
+      "task": "tech",
+      "qid": "s00070",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "score",
+      "task": "tech",
+      "qid": "s00000",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    }
+  ],
+  "min_tau": 0.9999999999999998,
+  "max_abs_diff": 0.0,
+  "all_identical": true,
+  "pass": true
+}

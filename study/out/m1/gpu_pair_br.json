@@ -1,0 +1,82 @@
+{
+  "scorer": "br",
+  "device": "cuda",
+  "checks": [
+    {
+      "format": "rr",
+      "task": "house",
+      "qid": "s00020",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "rr",
+      "task": "house",
+      "qid": "s00053",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "rr",
+      "task": "skillnorm",
+      "qid": "s00008",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "rr",
+      "task": "skillnorm",
+      "qid": "s00000",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "rr",
+      "task": "skillskape",
+      "qid": "s00053",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "rr",
+      "task": "skillskape",
+      "qid": "s00062",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "rr",
+      "task": "tech",
+      "qid": "s00070",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    },
+    {
+      "format": "rr",
+      "task": "tech",
+      "qid": "s00000",
+      "n": 200,
+      "max_abs_diff": 0.0,
+      "identical": true,
+      "kendall_tau": 1.0
+    }
+  ],
+  "min_tau": 1.0,
+  "max_abs_diff": 0.0,
+  "all_identical": true,
+  "pass": true
+}

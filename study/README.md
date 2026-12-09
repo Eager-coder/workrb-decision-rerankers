@@ -25,4 +25,4 @@ Build the separate d1 environment from `requirements.lock` with the optional `ke
 Both write outside the registered K=200 result paths. If a configuration projects above 14 hours at K=200,
 repeat that scorer and format with `--k 100` before applying the drop rule.
 
-The command \`.venv-d2/bin/python src/m1_repeat_d2.py\` replays the recorded d1 smoke batches in their original order.
+The command `.venv-d2/bin/python src/m1_repeat_d2.py` replays the recorded d1 smoke batches in their original order.

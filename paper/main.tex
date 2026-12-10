@@ -51,13 +51,15 @@ benchmark's graded labels. We test what fits into that gap without training.
 Released \emph{decision models} (GLiDE-0.4B, GLiDE-2B, d1-2B), which answer a
 question about an input in one forward pass, rescore the baseline's top-300
 skills, and their score is fused with the baseline's. Settings were chosen on
-286 validation queries and committed before a single run on the public test
-labels. On 1,873 test queries, GLiDE-2B reaches macro nDCG@100 0.747 [0.741,
-0.753] at 2.0B parameters, +0.118 over the baseline, for 37 GPU-minutes per
-1,000 queries; with a generic yes/no question it reaches 0.734, and
-GLiDE-0.4B reaches 0.721 at 0.5B. In checks added after the freeze, GLiDE-2B
-beats a stock reranker of matched size, Qwen3-VL-Reranker-2B, by 0.028
-[0.024, 0.032], and GLiDE-0.4B ties it. At 0.5B, how a stock reranker's score
+286 validation queries and committed before the registered test
+evaluation. On 1,873 test queries, GLiDE-2B reaches macro nDCG@100 0.747
+[0.741, 0.753] at 2.0B parameters, +0.118 over the baseline, for a projected
+37 GPU-minutes per 1,000 queries at 300 candidates; with a generic yes/no
+question it reaches 0.734, and GLiDE-0.4B reaches 0.721 at 0.5B. In checks
+added after the freeze, with the same pool, shortlist and fusion weight,
+GLiDE-2B beats a stock reranker of matched size, Qwen3-VL-Reranker-2B, by
+0.029 [0.026, 0.033], and by 0.017 [0.014, 0.021] with the generic question;
+GLiDE-0.4B scores within 0.002 of it. At 0.5B, how a stock reranker's score
 is read mattered more than which model was used: reading Qwen3-Reranker-0.6B's
 raw logits instead of its saturated probabilities cuts GLiDE-0.4B's lead from
 0.054 to 0.018. A provenance screen shows no sign of label leakage, but the
@@ -91,15 +93,16 @@ We ask what a system inside that gap reaches with no task-specific training.
 Recently released \emph{decision models} are trained to answer a question
 about a given input with a probability distribution over the offered answers
 in a single forward pass~\cite{Allahyar2026}. That is the shape of a pointwise
-reranker; decision models have been tried as rerankers for retrieval-augmented
-generation~\cite{Li2026RAG}, but not on graded skill relevance or at the
-baseline's scale. Our contributions are:
+reranker; decision models have been tried as rerankers for document search,
+retrieval-augmented generation and
+recommendation~\cite{Ebrahimi2026Jev,Li2026RAG,Lyu2026Rec}, but not on graded
+skill relevance or at the baseline's scale. Our contributions are:
 \begin{itemize}
 \item a 2.0B-parameter reranker without task-specific training that lifts the
 official baseline from 0.629 to 0.747 test nDCG@100, and a 0.5B one that
 reaches 0.721, with their compute cost;
-\item a comparison with stock rerankers of 0.6B and 2B: at matched size the
-decision model leads by 0.028, while at 0.5B the way a stock reranker's score
+\item a comparison with stock rerankers of 0.6B and 2B, partly exploratory:
+at matched size the decision model leads by 0.029, while at 0.5B the way a stock reranker's score
 is read mattered more than the choice of model;
 \item a test of question wording and integrity checks for public test labels:
 frozen settings, a provenance screen and the effect on the original human
@@ -135,9 +138,14 @@ tokens~\cite{Allahyar2026}. Liquid AI's d1 models answer several named
 questions about one input in one call\footnote{No paper was available.
 Weights (Hugging Face): LiquidAI/d1-2B, fastino/GLiDE-0.4B and GLiDE-2B,
 Qwen/Qwen3-Reranker-0.6B, Qwen/Qwen3-VL-Reranker-2B, BAAI/bge-reranker-v2-m3;
-pinned revisions are in the released code.}. Li and Xie found that a 27B decision model matched a
-dedicated 0.6B reranker on RAG benchmarks only after limiting candidate
-length, while the reranker stayed faster and lighter~\cite{Li2026RAG}.
+pinned revisions are in the released code.}. On 14 retrieval datasets, a proprietary decision model
+ranked better with a graded question than with a yes/no one, close to
+GPT-4o-mini, while supervised rerankers kept their lead in
+domain~\cite[Sec.~5.1]{Ebrahimi2026Jev}. Li and Xie found that a 27B decision
+model matched a dedicated 0.6B reranker on RAG benchmarks only after limiting
+candidate length, while the reranker stayed faster and
+lighter~\cite{Li2026RAG}; in recommendation, decision models gave no
+automatic quality advantage~\cite[Sec.~7]{Lyu2026Rec}.
 
 \emph{LLM-judged labels.} When evaluation labels come from an LLM, systems
 that rerank with a similar LLM can be scored too high: re-ranking with the
@@ -247,16 +255,16 @@ $\le$0.005. Formats of one model differ by less than the registered minimum effe
 Scorer & Q & Pool/$K$ & $\lambda$ & Params & House & Tech & TechWolf & SkillSkape & SkillNorm & Macro & Gain\\
 \midrule
 \multicolumn{4}{l}{P1: CurriculumMatch (baseline)} & 0.11 & 0.575 & 0.602 & 0.606 & 0.701 & 0.662 & 0.629 & -- \\
-\multicolumn{4}{l}{P2: CM + ConTeXT fusion} & 0.22 & 0.598 & 0.621 & 0.620 & 0.703 & 0.660 & 0.640 & -- \\
+\multicolumn{4}{l}{P2: CM + ConTeXT fusion} & 0.22 & 0.598 & 0.621 & 0.620 & 0.703 & 0.661 & 0.640 & -- \\
 \midrule
-GLiDE-2B & score & P1/300 & 0.1 & 1.99 & 0.729 & 0.723 & 0.730 & 0.800 & 0.753 & \textbf{0.747} & +0.118 \\
-GLiDE-2B & gate & P1/300 & 0.1 & 1.99 & 0.726 & 0.717 & 0.722 & 0.799 & 0.751 & 0.743 & +0.114 \\
+GLiDE-2B & score & P1/300 & 0.1 & 1.99 & 0.729 & 0.723 & 0.729 & 0.800 & 0.753 & \textbf{0.747} & +0.118 \\
+GLiDE-2B & gate & P1/300 & 0.1 & 1.99 & 0.726 & 0.717 & 0.722 & 0.799 & 0.752 & 0.743 & +0.114 \\
 GLiDE-2B & gen & P1/300 & 0.1 & 1.99 & 0.713 & 0.708 & 0.712 & 0.796 & 0.742 & 0.734 & +0.105 \\
 GLiDE-0.4B & gen & P1/300 & 0.1 & 0.51 & 0.693 & 0.695 & 0.707 & 0.786 & 0.726 & 0.721 & +0.092 \\
 GLiDE-0.4B & score & P2/300 & 0.1 & 0.61 & 0.705 & 0.695 & 0.707 & 0.774 & 0.722 & 0.721 & +0.080 \\
 d1-2B & gate & P2/300 & 0.1 & 2.14 & 0.709 & 0.710 & 0.703 & 0.778 & 0.699 & 0.720 & +0.079 \\
 GLiDE-0.4B & gate & P1/300 & 0.3 & 0.51 & 0.685 & 0.688 & 0.700 & 0.780 & 0.726 & 0.716 & +0.087 \\
-d1-2B & gen & P1/300 & 0.1 & 2.03 & 0.697 & 0.693 & 0.698 & 0.780 & 0.707 & 0.715 & +0.086 \\
+d1-2B & gen & P1/300 & 0.1 & 2.03 & 0.697 & 0.693 & 0.697 & 0.780 & 0.707 & 0.715 & +0.086 \\
 d1-2B & score & P1/300 & 0.1 & 2.03 & 0.699 & 0.689 & 0.695 & 0.777 & 0.696 & 0.711 & +0.082 \\
 Qwen3-Rr-0.6B & -- & P2/200 & 0.3 & 0.82 & 0.621 & 0.642 & 0.648 & 0.734 & 0.691 & 0.667 & +0.027 \\
 bge-Rr-v2-m3 & -- & P2/100 & 0.3 & 0.79 & 0.603 & 0.625 & 0.626 & 0.708 & 0.682 & 0.649 & +0.008 \\
@@ -295,9 +303,11 @@ almost identically on both splits (Spearman 0.95).
 \emph{Cost.} Parameters are not compute: a reranker runs one forward pass per
 candidate, so per query GLiDE-2B may well use more operations than a larger
 bi-encoder that embeds the query once. What we claim is memory footprint and
-the measured cost below. Table~\ref{tab:cost} gives the measured test-run throughput. At
-$K=300$, GLiDE-2B needs 2.2\,s of L40S time per query, 37 GPU-minutes and
-about \$1.1 per 1,000 queries; GLiDE-0.4B needs 9 minutes. The leaderboard
+the measured cost below. Table~\ref{tab:cost} projects deployment cost from
+the measured test-run throughput. At $K=300$, GLiDE-2B needs 2.2\,s of L40S
+time per query, 37 GPU-minutes and about \$1.1 per 1,000 queries; GLiDE-0.4B
+needs 9 minutes. The test run itself scored the union of both pools' top-300
+lists and took 42 GPU-minutes per 1,000 queries for GLiDE-2B. The leaderboard
 reports no compute, so we compare parameters only. The 2B stock reranker
 ($\dagger$) needs 75 GPU-minutes in fp32, twice GLiDE-2B in bf16. On a MacBook (MPS),
 4-query runs of GLiDE-0.4B gave 11.5 pairs/s (\emph{gen}, about 7\,h per
@@ -306,8 +316,9 @@ job, not an interactive service.
 
 \begin{table}[t]
 \centering
-\caption{Cost on one L40S (test run; \$1.74/h): frozen configurations and, $\dagger$, the 2B stock
-reranker (fp32). Ties: share of candidates whose score ties with another}
+\caption{Cost on one L40S (\$1.74/h): frozen configurations and, $\dagger$, the 2B stock reranker (fp32).
+pairs/s measured in the test run; per-query and per-1,000 figures projected at the frozen $K$. Ties: share of
+candidates whose score ties with another}
 \label{tab:cost}
 \setlength{\tabcolsep}{3pt}
 \footnotesize
@@ -343,12 +354,15 @@ choice of model.
 
 \emph{Matched size ($\dagger$).} Does the 2B result need a decision model, or
 only a good 2B reranker read as logits? Qwen3-VL-Reranker-2B (2.35B with its
-pool) reaches 0.719, and 0.684 without fusion. GLiDE-2B \emph{score} leads it
-by +0.028 [0.024, 0.032] (+0.029 [0.026, 0.033] with $z$-scored fusion), and
-GLiDE-2B \emph{gen} by +0.015 [0.012, 0.019], so the lead does not rest on the
-cascade's wording. By the reading fixed before computing, a decision model
-used as released beats this stock reranker at matched size. GLiDE-0.4B ties
-it (+0.002 [$-$0.001, 0.006]) at a fifth of its size. A plausible reason is
+pool) reaches 0.719 (0.718 with $z$-scored fusion, 0.684 without fusion). With $z$-scored fusion, the
+freeze rule picks the same setting for it and for GLiDE (P1, $K=300$,
+$\lambda=0.3$), so this is the cleanest comparison. GLiDE-2B \emph{score}
+leads by +0.029 [0.026, 0.033], and GLiDE-2B \emph{gen} by +0.017 [0.014,
+0.021], so the lead does not rest on the cascade's wording. With raw fusion,
+where the settings differ, the leads are +0.028 and +0.015. By the reading
+fixed before computing, a decision model used as released beats this stock
+reranker at matched size. GLiDE-0.4B, at a fifth of its size, scores within
+0.002 of it (+0.002 [$-$0.002, 0.006]). A plausible reason is
 that decision models return a probability distribution over the offered
 answers~\cite{Allahyar2026}, which fuses without tuning the readout.
 
@@ -381,7 +395,7 @@ Qwen3-VL-Rr-2B$^\dagger$ & logit, fp32 & -- & 0.684 & 0.726 & 0.719 & 0.718 \\
 gate questions, the generic question should lose most of it. It does not:
 GLiDE-2B \emph{gen} keeps 92\% [90, 94] of the \emph{gate} gain (89\% of
 \emph{score}), so H2 holds. For d1-2B the ratio is 1.08 at the frozen pools and
-0.94 [0.91, 0.97] with both gains taken over P2, but d1 \emph{gen} ties on
+0.94 [0.90, 0.97] with both gains taken over P2, but d1 \emph{gen} ties on
 77\% of candidates. Wording invariance does not exclude judgement shared with
 the LLM jury (Section~\ref{sec:lim}).
 
@@ -452,10 +466,20 @@ Used as released, a 2B decision model lifts graded skill extraction from
 0.629 to 0.747 nDCG@100 at 18 times the baseline's size and about a dollar of
 GPU time per thousand sentences, where every sized challenge entry used at
 least 42 times; a 0.4B one reaches 0.721. In exploratory checks the 2B
-model beats a stock reranker of matched size by 0.028, and at 0.5B a stock
-reranker's readout mattered more than the choice of model. Code, frozen settings, decision log and audits will be released with
-the paper.
+model beats a stock reranker of matched size by 0.029, and at 0.5B a stock
+reranker's readout mattered more than the choice of model. Code, raw
+scores, frozen settings, decision log and audits are available at
+\url{https://github.com/Eager-coder/workrb-decision-rerankers}.
 
+\section*{Acknowledgment}
+Generative AI tools were used in this work. Anthropic Claude assisted with
+literature screening, writing the experiment and analysis code, running the
+experiments, independent re-computation of the results, referee-style
+reviews, and drafting and editing the text. The authors take full
+responsibility for the content of this paper.
+
+% Balances the last-page columns (template rule); recheck after any text change.
+\IEEEtriggeratref{11}
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEtranCTL,refs}
 \end{document}

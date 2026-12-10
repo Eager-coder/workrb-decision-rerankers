@@ -8,7 +8,9 @@ OUT = ROOT.parents[2] / "papers/article3/tables"
 OUT.mkdir(parents=True, exist_ok=True)
 A = json.loads((ROOT / "out/m3/analysis.json").read_text())
 FZ = json.loads((ROOT / "out/frozen/FROZEN.json").read_text())["configs"]
-nd = {r["system"]: r for r in csv.DictReader(open(ROOT / "out/m3/ndcg_table.csv"))}
+# full precision from analysis.json (the 4-decimal ndcg_table.csv caused double rounding, e.g. 0.729471 -> 0.7295 -> 0.730)
+_nt = A["ndcg_table"]
+nd = {s: {t: _nt[t][s] for t in _nt} for s in _nt["house"]}
 POOL = {"P1": 0.110, "P2": 0.219}
 SIZE = {"g2": 1.882, "d2": 1.918, "g04": 0.395, "qr": 0.596, "br": 0.568, "qv": 2.127}
 NAME = {"g2": "GLiDE-2B", "d2": "d1-2B", "g04": "GLiDE-0.4B", "qr": "Qwen3-Rr-0.6B", "br": "bge-Rr-v2-m3", "qv": "Qwen3-VL-Rr-2B"}

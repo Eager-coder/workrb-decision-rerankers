@@ -30,4 +30,9 @@
 - [ ] referee review R1 → revise → R2
 
 ## M5 — final
-- [ ] scoop re-check; final build; acknowledgement; REPRODUCE.md; numbers vs RESULTS.md
+- [x] scoop re-check 2026-12-10 (S2; OpenAlex rate-limited): no decision-model work on skill extraction; added
+  Ebrahimi 2026 (Jev reranking, 14 IR datasets) and Lyu & Xia 2026 (recommendation) to related work
+- [x] final build (5 pages, A4, fonts embedded, columns balanced); acknowledgement; repository link
+- [x] numbers re-verified: `m3_analysis.py test` reproduces `analysis.json` byte-identically from the committed
+  gzipped scores (loader fixed); four table cells corrected for double rounding; d1 CI rounded outward
+- [ ] (author) make the release repository public before submitting; supervisor sign-off; submit on CMT by 17 Dec

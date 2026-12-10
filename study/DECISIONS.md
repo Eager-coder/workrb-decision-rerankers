@@ -244,3 +244,5 @@ test-label read; provenance of all 11 score files consistent with the freeze.
 Headline = efficiency: a ≤ 2.1B training-free reranker on the CurriculumMatch pool reaches 0.747 test macro
 nDCG@100 (+0.118 over the official baseline). Second finding = scorer type (H4): judge-trained decision models vs
 same-size stock rerankers, with the mechanism left open until the fp32-readout check. Leaderboard as context only.
+- (2026-12-10) Title kept by the author: "Two Billion Parameters, No Training: Decision Models as Rerankers for
+  Graded Skill Extraction".

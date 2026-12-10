@@ -239,3 +239,8 @@ test-label read; provenance of all 11 score files consistent with the freeze.
    no mechanism is claimed until the exploratory fp32-readout check is done.
 5. (minor, disclosure) the test-access log began after the M0 baseline reproduction (only P1 read, as allowed).
 6. (minor) H3a reported with n per task (Tech: 48 queries).
+
+## 2026-12-10 ~10:00 — framing (author decision: "Both, efficiency first")
+Headline = efficiency: a ≤ 2.1B training-free reranker on the CurriculumMatch pool reaches 0.747 test macro
+nDCG@100 (+0.118 over the official baseline). Second finding = scorer type (H4): judge-trained decision models vs
+same-size stock rerankers, with the mechanism left open until the fp32-readout check. Leaderboard as context only.

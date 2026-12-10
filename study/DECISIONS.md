@@ -282,7 +282,7 @@ Reading of outcomes, fixed now: GLiDE-2B ahead with 95% CI excluding 0 on test �
 used as released beats this stock reranker"; CI including 0 or reranker ahead → the paper's framing moves from
 decision models to small rerankers (title is the author's decision). GPU: one L40S, stopped automatically by a local
 watcher when scoring ends; expected spend ≈ $3 (total ≈ $30.5, above the $30 stop rule, authorised by the author).
-- (2026-12-10 ~15:15, item 4 amendment before any test scoring) Smoke test (8 validation queries): bf16 weights tie
+- (2026-12-10 15:00, item 4 amendment before any test scoring; header first written as ~15:15, corrected to the commit time) Smoke test (8 validation queries): bf16 weights tie
   on 98% of candidates (logit output quantised; Kendall τ vs fp32 0.93–0.95), so fp32 is used, as the rule above
   already implies (projected ≈ 2.95 GPU-h at 69 pairs/s). Cost ≈ $5.5, GPU total ≈ $33 of the $50 credit — approved by
   the author after being told the new figure. Validation and test run in one job; the machine is stopped by a local
@@ -295,7 +295,7 @@ watcher when scoring ends; expected spend ≈ $3 (total ≈ $30.5, above the $30
   Item 5: Qwen fp32 sigmoid 0.667 / 0.666 vs bf16 probabilities 0.667 / 0.666 — the gain is the readout, not precision.
   Test access: 10 log lines at 18:05–18:27 = 2 runs × 5 tasks.
 
-## 2026-12-10 ~15:40 — exploratory † item 5 after referee round R2 (`papers/article3/review/R2.md`); before computing
+## 2026-12-10 15:02 (header first written as ~15:40, corrected to the commit time) — exploratory † item 5 after referee round R2 (`papers/article3/review/R2.md`); before computing
 R2 (findings 1–2): the Qwen † row changed weight precision (bf16→fp32) and readout (P→logit) at once; saturation, not
 the bf16 tie share, is the evidence for the mechanism. Add the readout **"P, fp32" = sigmoid of the stored fp32
 logits** for Qwen3-Reranker-0.6B and bge (no GPU), and the saturation share (P < 0.01 or > 0.99) for every

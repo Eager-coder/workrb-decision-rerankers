@@ -287,6 +287,13 @@ watcher when scoring ends; expected spend ≈ $3 (total ≈ $30.5, above the $30
   already implies (projected ≈ 2.95 GPU-h at 69 pairs/s). Cost ≈ $5.5, GPU total ≈ $33 of the $50 credit — approved by
   the author after being told the new figure. Validation and test run in one job; the machine is stopped by a local
   watcher when the job ends.
+- (2026-12-10 ~18:35, outcome, recorded after computing) Test, per-scorer settings selected on validation by the
+  freeze rule (`out/x_matched/selected{,_z}.csv`, `selected{,_z}_diffs.csv`): Qwen3-VL-Reranker-2B logit 0.719 (raw) /
+  0.718 (z). GLiDE-2B score minus it: +0.028 [0.024, 0.032] raw, +0.029 [0.026, 0.033] z; GLiDE-2B gen: +0.015
+  [0.012, 0.019] / +0.017 [0.014, 0.021]; GLiDE-0.4B gen: +0.002 [−0.001, 0.006] / +0.002 [−0.002, 0.006]. By the
+  reading fixed above: "at matched size a decision model used as released beats this stock reranker"; the title stays.
+  Item 5: Qwen fp32 sigmoid 0.667 / 0.666 vs bf16 probabilities 0.667 / 0.666 — the gain is the readout, not precision.
+  Test access: 10 log lines at 18:05–18:27 = 2 runs × 5 tasks.
 
 ## 2026-12-10 ~15:40 — exploratory † item 5 after referee round R2 (`papers/article3/review/R2.md`); before computing
 R2 (findings 1–2): the Qwen † row changed weight precision (bf16→fp32) and readout (P→logit) at once; saturation, not

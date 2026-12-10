@@ -10,8 +10,8 @@ A = json.loads((ROOT / "out/m3/analysis.json").read_text())
 FZ = json.loads((ROOT / "out/frozen/FROZEN.json").read_text())["configs"]
 nd = {r["system"]: r for r in csv.DictReader(open(ROOT / "out/m3/ndcg_table.csv"))}
 POOL = {"P1": 0.110, "P2": 0.219}
-SIZE = {"g2": 1.882, "d2": 1.918, "g04": 0.395, "qr": 0.596, "br": 0.568}
-NAME = {"g2": "GLiDE-2B", "d2": "d1-2B", "g04": "GLiDE-0.4B", "qr": "Qwen3-Rr-0.6B", "br": "bge-Rr-v2-m3"}
+SIZE = {"g2": 1.882, "d2": 1.918, "g04": 0.395, "qr": 0.596, "br": 0.568, "qv": 2.127}
+NAME = {"g2": "GLiDE-2B", "d2": "d1-2B", "g04": "GLiDE-0.4B", "qr": "Qwen3-Rr-0.6B", "br": "bge-Rr-v2-m3", "qv": "Qwen3-VL-Rr-2B"}
 FMT = {"gen": "gen", "gate": "gate", "score": "score", "rr": "--"}
 TASKS = ["house", "tech", "techwolf", "skillskape", "skillnorm"]
 order = sorted(FZ, key=lambda c: -A["gains"][c]["macro"])
@@ -71,6 +71,13 @@ for c in ("g2_score", "g04_gen", "d2_gate", "qr_rr", "br_rr"):
     rowsc.append(f"{NAME[f['scorer']]} {FMT[f['format']] if f['format'] != 'rr' else ''} & {POOL[f['pool']] + SIZE[f['scorer']] + 1e-9:.2f} & "
                  f"{f['K']} & {rate:.0f} & {f['K'] / rate:.1f} & {gmin:.0f} & {gmin / 60 * PRICE:.2f} & "
                  f"{100 * A['tie_share'][c]:.0f} \\\\")
+# † Qwen3-VL-Reranker-2B (fp32 weights, DECISIONS item 4): test throughput from out/x_logit meta, setting from selected.csv
+_qm = json.loads((ROOT / "out/x_logit/qv_test.json").read_text())["meta"]
+_qs = pd.read_csv(ROOT / "out/x_matched/selected.csv").set_index("sys").loc["qv_logit32"]
+_K, _rate = int(_qs.K), _qm["pairs_per_s"]
+_gmin = 1000 * _K / _rate / 60
+rowsc.append(f"Qwen3-VL-Rr-2B$^\\dagger$ & {POOL[_qs.pool] + SIZE['qv'] + 1e-9:.2f} & {_K} & {_rate:.0f} & {_K / _rate:.1f} & "
+             f"{_gmin:.0f} & {_gmin / 60 * PRICE:.2f} & {100 * _qs.tie:.0f} \\\\")
 (OUT / "cost_rows.tex").write_text("\n".join(rowsc) + "\n")
 print("\n".join(rowsc))
 

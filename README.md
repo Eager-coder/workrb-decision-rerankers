@@ -1,0 +1,44 @@
+# Decision models as rerankers for graded ESCO skill extraction (WorkRB)
+
+Code, pre-registration, decision log, raw scores, audits and paper source for
+"Two Billion Parameters, No Training: Decision Models as Rerankers for Graded Skill Extraction"
+(S. Turan, A. Akanova, Astana IT University; submitted to IEEE DG 2027).
+
+Released decision models (GLiDE-0.4B, GLiDE-2B, Liquid AI d1-2B) and stock rerankers (Qwen3-Reranker-0.6B,
+bge-reranker-v2-m3) rerank the CurriculumMatch baseline's candidates on the five graded tasks of the WorkRB 2026
+skill-extraction challenge, with no task-specific training. Test macro nDCG@100: baseline 0.629, GLiDE-2B 0.747.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `study/PLAN.md` | pre-registered plan, hypotheses and go rules (committed before any run) |
+| `study/DECISIONS.md` | every change, dated and committed before computing |
+| `study/out/frozen/FROZEN.json` | frozen configurations (commit "FREEZE", before the test run) |
+| `study/out/test_access.log` | every read of test labels (time, git HEAD, purpose, script) |
+| `study/out/m1`, `m2`, `m3` | screens, validation grid, raw test scores (`scores/*.json.gz`) and analysis |
+| `study/review/` | independent result audits A1–A3 and the freeze proposal |
+| `study/src/` | all code (`data.py` → `pools.py` → `m1_screen.py` → `m2_grid.py` → `m3_test.py` → `m3_analysis.py`) |
+| `study/SPEND.md` | paid API calls and GPU rental |
+| `paper/` | LaTeX source, generated tables and figure, citation audit, referee reports |
+| `PROVENANCE.md` | how this repository was extracted, and the map from original to current commit hashes |
+
+## Reproduce
+
+Environment: `study/requirements.lock` (Python 3.12). Model weights are pinned by Hugging Face revision in
+`study/src/scorers.py`; the WorkRB data are not redistributed here.
+
+```sh
+cd study
+python src/data.py            # WorkRB 0.6.0 graded tasks -> data/<split>/<task>.json
+python src/pools.py           # baseline retriever scores (CurriculumMatch, ConTeXT-match)
+python src/m3_analysis.py test   # recompute every test number from the released raw scores (CPU)
+python src/m3_test.py score <config>   # re-score one frozen configuration (GPU, NVIDIA L40S used)
+```
+
+Test labels of the benchmark are public. The order plan → freeze → test run can be checked in the commit history
+and in `study/out/test_access.log`; see `PROVENANCE.md` for what that history can and cannot show.
+
+## Licence
+
+Code and text: MIT (see `LICENSE`). Models and data keep their own licences.

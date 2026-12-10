@@ -246,3 +246,15 @@ nDCG@100 (+0.118 over the official baseline). Second finding = scorer type (H4):
 same-size stock rerankers, with the mechanism left open until the fp32-readout check. Leaderboard as context only.
 - (2026-12-10) Title kept by the author: "Two Billion Parameters, No Training: Decision Models as Rerankers for
   Graded Skill Extraction".
+
+## 2026-12-10 ~12:10 — exploratory † checks after referee round R1 (`papers/article3/review/R1.md`); before computing
+R1 (major) found on validation that at λ = 0 GLiDE-0.4B gen and Qwen3-Reranker are level (P1/300 0.664 vs 0.661);
+the H4 gap appears with fusion. Registered results stay as they are; these checks are exploratory and marked †.
+1. **Stock-reranker readout †.** bge-reranker-v2-m3 and Qwen3-Reranker-0.6B re-scored in **fp32 weights with the raw
+   logit** (no sigmoid) on the M2 validation union batches and the M3 test union batches (one L40S, ~25 GPU-min).
+   Readouts compared: sigmoid (registered) vs raw logit; tie share reported. Selection of (pool, K, λ) for the logit
+   readout on validation by the registered rule, then one test evaluation.
+2. **Matched-setting table †** for all order-invariant scorers (bge, Qwen, GLiDE-0.4B ×3, GLiDE-2B ×3): every
+   pool ∈ {P1, P2} × K ∈ {100, 200, 300} × λ ∈ {0, 0.1, 0.3, 1}, read from the existing union batches, on validation
+   and test (test labels read with purpose `M3-exploratory-matched`, logged). d1 is excluded (order-dependent batches
+   exist only for its frozen setting on test).

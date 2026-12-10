@@ -210,7 +210,7 @@ Verdict PASS WITH FINDINGS; all 11 screens recomputed from raw GPU scores (max d
 - Scope: **all 11 configurations** on the full test set (1,873 queries), one run each, split over machines A and B
   as in FROZEN.json; B re-checked against A after restart before use. Batch procedure = M2 (A1 response 3).
 
-## 2026-12-10 ~09:20 — M3 analysis definitions (before any test-label read for M3)
+## 2026-12-10 ~08:55 — M3 analysis definitions (before any test-label read for M3)
 `src/m3_analysis.py`, dry-run on validation (`out/m3_dryrun_val/`): reproduces every M2 frozen macro and the A2
 bootstrap CIs (H1 +0.116 [0.105, 0.127]; H2 0.869 [0.825, 0.915]; H4 +0.042 [0.034, 0.050]).
 - All per-query measures use the FULL final ranking (top-K reranked, then the rest in pool order).

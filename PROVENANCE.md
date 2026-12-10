@@ -69,3 +69,11 @@ Commits added after the release commit (cherry-picked from a re-extraction with 
 | `8bdbf499` | `a8978081` | 2026-12-10 14:26 | Article 3 paper: efficiency is the only headline; H4 reported as registered plus the † readout/fusion correction (Table IV, figure points); limitation on the missing 2B stock reranker |
 | `55f74c55` | `a8c7d7b6` | 2026-12-10 14:26 | Article 3: Mac (MPS) 4-query timing for GLiDE-0.4B gate (2.8 pairs/s), quoted in the paper's cost paragraph |
 | `9bc7022b` | `f0269eca` | 2026-12-10 14:27 | Article 3: correct two DECISIONS header times to their commit times (11:58, 13:01); order unchanged |
+| `b60274bf` | `870b2c3d` | 2026-12-10 14:53 | Article 3: exploratory † item 4 (Qwen3-VL-Reranker-2B, logit readout) logged before computing, with outcome reading fixed |
+| `23175aa5` | `559cd9ba` | 2026-12-10 15:00 | Article 3: item 4 amendment (fp32 required: bf16 ties 98%), author-approved cost; x_logit supports Qwen3-VL-Reranker-2B |
+| `69c15609` | `d66a8b09` | 2026-12-10 15:02 | Article 3: referee R2 report; exploratory † item 5 (fp32 sigmoid readout, saturation share) logged before computing |
+| `aad776ab` | `5bba28a6` | 2026-12-10 15:03 | Article 3 paper: R2 text fixes (provenance wording, fusion share, compute direction, Mac rates, 0.5B share); table generator ready for items 4-5 |
+| `249469bf` | `56ada688` | 2026-12-10 18:21 | Article 3: SPEND — restart 3 (2B reranker), actual Brev spend from balance, both instances deleted |
+| `64865237` | `1469ea9b` | 2026-12-10 18:22 | Article 3: SPEND — storage rate unknown, difference not itemised |
+| `81240ac8` | `d2ec52b2` | 2026-12-10 18:38 | Article 3: † item 4 outcome — GLiDE-2B beats Qwen3-VL-Reranker-2B at matched size (+0.028 [0.024, 0.032]); paper updated |
+| `a138ff21` | `22364727` | 2026-12-10 18:39 | Article 3: correct two DECISIONS header times to their commit times (item 4 amendment 15:00, item 5 15:02); order unchanged — both precede the qv validation analysis (~15:36) and test reads (18:05) |

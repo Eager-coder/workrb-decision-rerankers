@@ -247,7 +247,7 @@ same-size stock rerankers, with the mechanism left open until the fp32-readout c
 - (2026-12-10) Title kept by the author: "Two Billion Parameters, No Training: Decision Models as Rerankers for
   Graded Skill Extraction".
 
-## 2026-12-10 ~12:10 — exploratory † checks after referee round R1 (`papers/article3/review/R1.md`); before computing
+## 2026-12-10 11:58 (header first said ~12:10; corrected to the commit time) — exploratory † checks after referee round R1 (`papers/article3/review/R1.md`); before computing
 R1 (major) found on validation that at λ = 0 GLiDE-0.4B gen and Qwen3-Reranker are level (P1/300 0.664 vs 0.661);
 the H4 gap appears with fusion. Registered results stay as they are; these checks are exploratory and marked †.
 1. **Stock-reranker readout †.** bge-reranker-v2-m3 and Qwen3-Reranker-0.6B re-scored in **fp32 weights with the raw
@@ -259,7 +259,7 @@ the H4 gap appears with fusion. Registered results stay as they are; these check
    and test (test labels read with purpose `M3-exploratory-matched`, logged). d1 is excluded (order-dependent batches
    exist only for its frozen setting on test).
 
-## 2026-12-10 ~13:10 — exploratory † item 3, after seeing the validation logit grid; before computing it
+## 2026-12-10 13:01 (header first said ~13:10; corrected to the commit time) — exploratory † item 3, after seeing the validation logit grid; before computing it
 Validation (item 2) showed the fp32 logit readouts of Qwen3-Reranker and bge peaking at λ = 1, the edge of the
 registered grid (Qwen logit P2/300/λ1 = 0.719 vs registered sigmoid 0.684; GLiDE-0.4B gen 0.729). The registered
 fusion adds λ·z(pool) to the raw score, so λ is not comparable across score scales (P 0–1, expected level 0–4, logits

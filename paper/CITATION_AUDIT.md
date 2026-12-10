@@ -1,0 +1,36 @@
+# Article 3 — citation audit (2026-12-10)
+
+Every sentence of `main.tex` that cites a work, checked against that work's full text (abstract-only marked).
+References entered only through `add_bibtex`. `check_bib` 2026-12-10: 16 entries, all DOIs resolve, 7 Scopus-indexed
+(44 %), 0 self-citations. Readings: challenge paper PDF read directly (pp. 9–13) plus HTML Secs. 1–6 by a reading
+agent; others by reading agents on arXiv HTML / ACL PDFs (reports kept in the session log). Rows reused from
+`papers/article2/CITATION_AUDIT.md` say so.
+
+| Key | Claim in main.tex | Checked where | Verdict |
+|---|---|---|---|
+| Veys2026 (arXiv 2611.03525) | graded 0–4 re-annotation of all ESCO skills by an LLM cascade; 154 submissions; nDCG@100 | Abstract; Sec. 1 (Contributions); Sec. 2–3; Sec. 6 | full text |
+| Veys2026 | every sized system ≥ 42× the 109.5M baseline; "nobody competed at the baselines' scale"; leaves open what a baseline-scale system could reach | Sec. 8.4 "Nobody competed at the baselines' scale" (p. 10); Sec. 10 (p. 11) | full text (PDF) |
+| Veys2026 | most documented entries trained on graded validation labels (11 of 13 code submissions) | Sec. 8.3 "Trainings data" (p. 9) | full text (PDF) |
+| Veys2026 | Table 5 sizes and scores (thylinao 13.9B 0.8458; leonshangguan 4.6B† 0.7821; ccmike 8.4B 0.7746; 42–2,226× baseline); CurriculumMatch 0.6292, 0.109B | Table 5, Fig. 5 (p. 10) | full text (PDF) |
+| Veys2026 | provenance statistic: P(4-human item ranked above 4-jury item), 0.5 without access, leaking systems 1.0 | Sec. 7 "Submission filtering" | full text (HTML) |
+| Veys2026 | task list and query counts (286 val, 1,873 test; no TechWolf validation) | Sec. 4, Table 2 | full text (HTML) |
+| Veys2026 | winner's top-10 holds 0.15 graded-0 items per query (BM25 6.1) | Sec. 8.3 end (p. 10) | full text (PDF) |
+| Veys2026 | cascade vs human expert QWK 0.69 | Sec. 3.4; Sec. 10 (p. 11) | full text |
+| DeLange2026 (RecSys 2026) | WorkRB = open-source benchmark the challenge is built on | Abstract; Secs. 1–3 (arXiv 2604.13055 HTML) | full text |
+| Allahyar2026 (GLiDE) | decision models return a categorical distribution over offered answers in one forward pass, no token generation; distilled from reasoning teachers; sizes 0.4B–27B; LLM teachers | Sec. 2.1 (Eq. 1–3), Fig. 2 caption, Sec. 3.1–3.3, Sec. 6.2 / Table 8 | full text |
+| Li2026RAG (arXiv 2610.34816) | decision models tried as RAG rerankers with binary-style relevance; a 27B decision model matched a 0.6B reranker only after limiting candidate length; reranker faster and lighter | Abstract; Secs. III-B, IV-B, VI; Tables I, IV, VII | full text |
+| Zhang2025Qwen3 | Qwen3-Reranker: pointwise, P("yes") vs P("no"); 0.6B/4B/8B | Sec. 2 "Reranking Models"; Table 1 | full text |
+| Chen2024M3 | BGE-M3 is a multilingual embedding model (bge-reranker-v2-m3 base per model card) | Abstract; model card "Model List" | abstract + model card (descriptive) |
+| Nogueira2020 | pointwise reranker reading logits of generated relevance tokens as probabilities | Abstract (ACL Anthology) | abstract-only (descriptive; full text not obtained) |
+| Sun2023 (RankGPT) | listwise LLM reranking of a window of passages | Sec. 3 "Instructional Permutation Generation", sliding window | full text (PDF) |
+| Clavie2023 | zero-shot LLM reranking of retrieved ESCO candidates | reused from Article 2 audit (Sec. 6, Table 1) | full text |
+| Khaouja2021 | survey of skill identification from online job ads (skill bases, methods) | reused from Article 2 audit | full text |
+| Zhang2022 (SkillSpan) | span-annotated job postings underlying HOUSE/TECH | reused from Article 2 audit (Sec. 3) | full text |
+| Decorte2022 | HOUSE and TECH spans linked to ESCO | reused from Article 2 audit (Sec. 3) | full text |
+| Decorte2023 | TechWolf job-ad sentence set | reused from Article 2 audit | full text |
+| Decorte2025Encoders | ConTeXT-match bi-encoder | reused from Article 2 audit (Secs. I, V–VI) | full text |
+| Magron2024 (JobSkape) | SkillSkape is a synthetic job-posting dataset | Abstract; full PDF obtained (ESCO-based generation, Sec. 3) | full text (descriptive use only) |
+| Jarvelin2002 | (n)DCG with graded relevance and rank discount | ACM page 403 | abstract-only (descriptive); author: AITU library copy if a formula is quoted |
+
+Not cited from a paper: d1-2B (model card + vendor blog only; footnote URL), Qwen3-Reranker / bge-reranker /
+GLiDE model cards (footnote URLs).

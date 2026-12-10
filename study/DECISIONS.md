@@ -209,3 +209,19 @@ Verdict PASS WITH FINDINGS; all 11 screens recomputed from raw GPU scores (max d
   reported; (d) M3 logs record git HEAD, dirty flag and file hashes; macro uses nanmean with n.
 - Scope: **all 11 configurations** on the full test set (1,873 queries), one run each, split over machines A and B
   as in FROZEN.json; B re-checked against A after restart before use. Batch procedure = M2 (A1 response 3).
+
+## 2026-12-10 ~09:20 — M3 analysis definitions (before any test-label read for M3)
+`src/m3_analysis.py`, dry-run on validation (`out/m3_dryrun_val/`): reproduces every M2 frozen macro and the A2
+bootstrap CIs (H1 +0.116 [0.105, 0.127]; H2 0.869 [0.825, 0.915]; H4 +0.042 [0.034, 0.050]).
+- All per-query measures use the FULL final ranking (top-K reranked, then the rest in pool order).
+- **H3a** (challenge paper §7, read in full 2026-12-10): per query, P(rank of a random 4-human item < rank of a
+  random 4-jury item), ties ½; 4-human = grade-4 items that are original human positives (WorkRB binary tasks,
+  `src/human_pos.py`, matched by sentence text and skill label; all human positives are grade 4 on validation),
+  4-jury = the other grade-4 items; queries with both sets non-empty. The paper does not state how queries are
+  aggregated: **per-task mean** is the decision value, per-task median reported. Range [0.40, 0.70] on each of the
+  four extraction tasks, for the H1 configuration; all systems reported.
+- **H3b**: AP on the original human positives over the full ranking (MAP = mean over queries, macro over the four
+  extraction tasks), H1 configuration vs its own pool (P1); decision on the point estimate (≥ −0.02), paired 95% CI
+  reported; MAP@100 (zero-fill) reported too.
+- Bootstrap: queries resampled within task, 10,000 draws, seed 20261210; macro = mean over tasks of nanmean.
+- Also reported: top-10 graded-0 count and mean grade; per-configuration share of tied candidate scores.

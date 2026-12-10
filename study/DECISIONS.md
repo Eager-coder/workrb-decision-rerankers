@@ -287,3 +287,12 @@ watcher when scoring ends; expected spend ≈ $3 (total ≈ $30.5, above the $30
   already implies (projected ≈ 2.95 GPU-h at 69 pairs/s). Cost ≈ $5.5, GPU total ≈ $33 of the $50 credit — approved by
   the author after being told the new figure. Validation and test run in one job; the machine is stopped by a local
   watcher when the job ends.
+
+## 2026-12-10 ~15:40 — exploratory † item 5 after referee round R2 (`papers/article3/review/R2.md`); before computing
+R2 (findings 1–2): the Qwen † row changed weight precision (bf16→fp32) and readout (P→logit) at once; saturation, not
+the bf16 tie share, is the evidence for the mechanism. Add the readout **"P, fp32" = sigmoid of the stored fp32
+logits** for Qwen3-Reranker-0.6B and bge (no GPU), and the saturation share (P < 0.01 or > 0.99) for every
+probability readout. Computed with item 4 in the same `x_matched.py` runs (raw and z) — no separate test read;
+selection on validation by the freeze rule. R2 finding 3: the paper will say that full test grids were computed for
+the † table and released, and that no reported row was selected on test; grid values that were not selected on
+validation are never quoted.

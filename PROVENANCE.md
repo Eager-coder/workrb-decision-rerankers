@@ -77,3 +77,5 @@ Commits added after the release commit (cherry-picked from a re-extraction with 
 | `64865237` | `1469ea9b` | 2026-12-10 18:22 | Article 3: SPEND — storage rate unknown, difference not itemised |
 | `81240ac8` | `d2ec52b2` | 2026-12-10 18:38 | Article 3: † item 4 outcome — GLiDE-2B beats Qwen3-VL-Reranker-2B at matched size (+0.028 [0.024, 0.032]); paper updated |
 | `a138ff21` | `22364727` | 2026-12-10 18:39 | Article 3: correct two DECISIONS header times to their commit times (item 4 amendment 15:00, item 5 15:02); order unchanged — both precede the qv validation analysis (~15:36) and test reads (18:05) |
+| `c6c983a7` | `835b692a` | 2026-12-10 18:57 | Article 3: m3_analysis reads the committed gzipped test scores (clean-checkout fix); reproduction check logged before running |
+| `9410965d` | `3e447a24` | 2026-12-10 19:08 | Article 3 final pass: z-fusion matched comparison first, projected vs measured cost, registered-evaluation wording, repo link, AI-use acknowledgment, balanced columns; tables from full-precision analysis (4 cells fixed); d1 CI rounded outward; two related decision-model reranking papers (Ebrahimi 2026, Lyu & Xia 2026) with audit rows |

@@ -23,7 +23,7 @@ for p, lab in (("pool_P1", "P1: CurriculumMatch (baseline)"), ("pool_P2", "P2: C
 rows.append("\\midrule")
 for c in order:
     f, g, r = FZ[c], A["gains"][c], nd[c]
-    size = POOL[f["pool"]] + SIZE[f["scorer"]]
+    size = POOL[f["pool"]] + SIZE[f["scorer"]] + 1e-9  # round half up (0.815 -> 0.82)
     best = c == "g2_score"
     m = f"\\textbf{{{g['macro']:.3f}}}" if best else f"{g['macro']:.3f}"
     rows.append(f"{NAME[f['scorer']]} & {FMT[f['format']]} & {f['pool']}/{f['K']} & {f['lam']:g} & {size:.2f} & "
@@ -68,24 +68,43 @@ for c in ("g2_score", "g04_gen", "d2_gate", "qr_rr", "br_rr"):
     f = FZ[c]
     rate = meta["pairs_per_s"]
     gmin = 1000 * f["K"] / rate / 60
-    rowsc.append(f"{NAME[f['scorer']]} {FMT[f['format']] if f['format'] != 'rr' else ''} & {POOL[f['pool']] + SIZE[f['scorer']]:.2f} & "
+    rowsc.append(f"{NAME[f['scorer']]} {FMT[f['format']] if f['format'] != 'rr' else ''} & {POOL[f['pool']] + SIZE[f['scorer']] + 1e-9:.2f} & "
                  f"{f['K']} & {rate:.0f} & {f['K'] / rate:.1f} & {gmin:.0f} & {gmin / 60 * PRICE:.2f} & "
                  f"{100 * A['tie_share'][c]:.0f} \\\\")
 (OUT / "cost_rows.tex").write_text("\n".join(rowsc) + "\n")
 print("\n".join(rowsc))
 
-# ---- † readout and fusion table (out/x_matched; DECISIONS 2026-12-10 ~12:10 and ~13:10) ---------------------------
+# ---- † readout and fusion table (out/x_matched; DECISIONS 2026-12-10 items 2-5) ------------------------------------
 D = ROOT / "out/x_matched"
 sr, sz = pd.read_csv(D / "selected.csv").set_index("sys"), pd.read_csv(D / "selected_z.csv").set_index("sys")
-tg, vg = pd.read_csv(D / "test_grid.csv"), pd.read_csv(D / "val_grid.csv")
+tg = pd.read_csv(D / "test_grid.csv")
 nofus = lambda g, s: g[(g.sys == s) & (g.pool == "P1") & (g.K == 300) & (g.lam == 0.0)].macro.iloc[0]
-RO = [("g2_score", "GLiDE-2B \\emph{score}", "$E$[level]"), ("g04_gen", "GLiDE-0.4B \\emph{gen}", "$P$(yes)"),
-      ("qr_rr", "Qwen3-Rr-0.6B", "$P$, bf16"), ("qr_logit32", "Qwen3-Rr-0.6B$^\\dagger$", "logit, fp32"),
-      ("br_rr", "bge-Rr-v2-m3", "$P$"), ("br_logit32", "bge-Rr-v2-m3$^\\dagger$", "logit, fp32")]
+
+
+def sat_share(s):
+    """share of test probabilities < 0.01 or > 0.99 (probability readouts only)"""
+    if s in ("g04_gen", "qr_rr", "br_rr"):
+        q = json.load(gzip.open(ROOT / f"out/m3/scores/{s}.json.gz"))["queries"]
+        p = np.concatenate([np.asarray(e["union"]["s"]) for e in q.values()])
+    elif s.endswith("_sig32"):
+        q = json.loads((ROOT / f"out/x_logit/{s[:2]}_test.json").read_text())["queries"]
+        p = 1 / (1 + np.exp(-np.concatenate([np.asarray(e["logit"]) for e in q.values()])))
+    else:
+        return None
+    return float(((p < 0.01) | (p > 0.99)).mean())
+
+
+RO = [("g2_score", "GLiDE-2B \\emph{score}", "$E$[level]"), ("g04_gen", "GLiDE-0.4B \\emph{gen}", "$P$, bf16"),
+      ("qr_rr", "Qwen3-Rr-0.6B", "$P$, bf16"), ("qr_sig32", "Qwen3-Rr-0.6B$^\\dagger$", "$P$, fp32"),
+      ("qr_logit32", "Qwen3-Rr-0.6B$^\\dagger$", "logit, fp32"), ("br_rr", "bge-Rr-v2-m3", "$P$, fp32"),
+      ("br_logit32", "bge-Rr-v2-m3$^\\dagger$", "logit, fp32"), ("qv_logit32", "Qwen3-VL-Rr-2B$^\\dagger$", "logit, fp32")]
 rowsr = []
 for s, lab, ro in RO:
-    r = sr.loc[s]
-    rowsr.append(f"{lab} & {ro} & {100 * r.tie:.0f} & {nofus(tg, s):.3f} & {r.val:.3f} & {r.test:.3f} & {sz.loc[s].test:.3f} \\\\")
+    if s not in sr.index:
+        continue
+    r, sa = sr.loc[s], sat_share(s)
+    sat = "--" if sa is None else f"{100 * sa:.0f}"
+    rowsr.append(f"{lab} & {ro} & {sat} & {nofus(tg, s):.3f} & {r.val:.3f} & {r.test:.3f} & {sz.loc[s].test:.3f} \\\\")
 (OUT / "readout_rows.tex").write_text("\n".join(rowsr) + "\n")
 print("\n".join(rowsr))
 print("pool P1 test", nd["pool_P1"]["macro"])

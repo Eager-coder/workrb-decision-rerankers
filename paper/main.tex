@@ -60,8 +60,8 @@ reaches 0.721 at 0.5B. At the frozen settings GLiDE-0.4B led
 Qwen3-Reranker-0.6B by 0.054, but most of that gap came from reading the stock
 reranker's saturated probabilities: with its raw logits, a check added after
 the freeze, the lead is 0.017 on test and 0--0.011 on validation.
-A provenance screen shows no sign of label leakage, but the rerankers lift
-LLM-added top-grade skills above human-labelled ones and lose average
+A provenance screen shows no sign of label leakage, but the rerankers move
+LLM-added top-grade skills up relative to human-labelled ones and lose average
 precision on one of four datasets.
 \end{abstract}
 
@@ -273,19 +273,26 @@ because it calls a hosted model) and the smallest fully sized one 77 times
 (8.4B)~\cite[Table~5]{Veys2026}. We cover 77\% of the distance from the
 baseline to the former (0.782), 81\% to the latter (0.775) and 54\% to the
 winner (0.846). With the generic question, which shares no wording with the
-labelling process, GLiDE-2B reaches 0.734; GLiDE-0.4B reaches 0.721 at 0.5B.
+labelling process, GLiDE-2B reaches 0.734; GLiDE-0.4B reaches 0.721 at 0.5B
+(60\% of the distance to 0.782). Most of the 2B gain comes from the reranker
+itself: without fusion ($\lambda=0$) GLiDE-2B already reaches 0.728, while
+GLiDE-0.4B needs fusion for about half its gain (0.677 without,
+Table~\ref{tab:readout}).
 All three decision models gain on all five tasks, including TechWolf, which has
 no validation split. Every test macro lies 0.003--0.016 below its validation
 value, but the pools fell too: the gains held, and the configurations rank
 almost identically on both splits (Spearman 0.95).
 
 \emph{Cost.} Parameters are not compute: a reranker runs one forward pass per
-candidate. Table~\ref{tab:cost} gives the measured test-run throughput. At
+candidate, so per query GLiDE-2B may well use more operations than a larger
+bi-encoder that embeds the query once. What we claim is memory footprint and
+the measured cost below. Table~\ref{tab:cost} gives the measured test-run throughput. At
 $K=300$, GLiDE-2B needs 2.2\,s of L40S time per query, 37 GPU-minutes and
 about \$1.1 per 1,000 queries; GLiDE-0.4B needs 9 minutes. The leaderboard
 reports no compute, so we compare parameters only. On a MacBook (MPS),
-4-query runs of GLiDE-0.4B gave 11.5 pairs/s (\emph{gen}) and 2.8 pairs/s
-(\emph{gate}): an overnight batch, not an interactive service.
+4-query runs of GLiDE-0.4B gave 11.5 pairs/s (\emph{gen}, about 7\,h per
+1,000 queries at $K=300$) and 2.8 pairs/s (\emph{gate}, about 30\,h): a batch
+job, not an interactive service.
 
 \begin{table}[t]
 \centering
@@ -358,8 +365,8 @@ the LLM jury (Section~\ref{sec:lim}).
 provenance statistic and MAP on the original human positives. For GLiDE-2B the
 statistic lies in [0.45, 0.62], inside [0.40, 0.70], so H3a holds: there is no
 sign of access to the human labels. It is lower than the pool's on all four
-tasks, though: among top-grade skills, the reranker prefers the ones the LLM
-jury added. MAP is 0.477 against the pool's 0.465 (+0.012 [$-$0.004, 0.028]),
+tasks, though, and below 0.5 on SkillSkape: among top-grade skills, the
+reranker moves the ones the LLM jury added up relative to the human ones. MAP is 0.477 against the pool's 0.465 (+0.012 [$-$0.004, 0.028]),
 so H3b holds on average, but it rises on House and TechWolf and falls on
 SkillSkape.
 
@@ -388,10 +395,9 @@ for the baseline to 0.47 for GLiDE-2B (0.79 for Qwen3-Reranker); the
 challenge winner has 0.15~\cite[Sec.~8.3]{Veys2026}.
 
 \section{Discussion and Limitations}\label{sec:lim}
-Released models of 0.5--2B parameters, without task-specific training, recover
-three quarters of the distance between the baseline and the smallest sized
-leaderboard entry, which used at least 4.6B parameters and, like most entries,
-training on the benchmark. A university that maps vacancy streams to ESCO for
+A released 2B model, without task-specific training, recovers three quarters
+of the distance between the baseline and the smallest sized leaderboard entry,
+which used at least 4.6B parameters (a released 0.4B model recovers 60\%). A university that maps vacancy streams to ESCO for
 career tracking can run this on one GPU at about a dollar per thousand
 sentences, with a few hundred labelled sentences to set $K$ and $\lambda$. We
 test only this vacancy-to-ESCO step, not curricula, learner profiles or

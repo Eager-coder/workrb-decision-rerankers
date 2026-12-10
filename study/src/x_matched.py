@@ -35,11 +35,14 @@ def score_maps(split):
         p = ROOT / "out" / ("m2" if split == "val" else "m3") / "scores" / f"{s}.json.gz"
         q = json.load(gzip.open(p))["queries"]
         maps[s] = {k: dict(zip(e["union"]["cand"], e["union"]["s"])) for k, e in q.items()}
-    for key in ("qr", "br"):
+    for key in ("qr", "br", "qv"):  # qv: item 4; *_sig32 = sigmoid of the fp32 logits (item 5)
         p = ROOT / "out" / "x_logit" / f"{key}_{split}.json"
         if p.exists():
             q = json.loads(p.read_text())["queries"]
             maps[f"{key}_logit32"] = {k: dict(zip(e["cand"], e["logit"])) for k, e in q.items()}
+            if key in ("qr", "br"):
+                maps[f"{key}_sig32"] = {k: dict(zip(e["cand"], (1 / (1 + np.exp(-np.asarray(e["logit"])))).tolist()))
+                                        for k, e in q.items()}
     return maps
 
 

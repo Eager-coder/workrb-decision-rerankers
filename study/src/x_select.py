@@ -35,7 +35,7 @@ def main(mode):
     w = {task: g.pivot(index="qid", columns="sys", values="ndcg") for task, g in sel.groupby("task")}
     rng = np.random.default_rng(20261210)
     idx = {task: rng.integers(0, len(x), size=(10_000, len(x))) for task, x in w.items()}
-    pairs = [(a, b) for a in ("g04_gen", "g2_score", "g2_gen") for b in sorted(ch) if b.startswith(("qr", "br"))]
+    pairs = [(a, b) for a in ("g04_gen", "g2_score", "g2_gen") for b in sorted(ch) if b.startswith(("qr", "br", "qv"))]
     out = []
     for a, b in pairs:
         pt, acc = 0.0, np.zeros(10_000)

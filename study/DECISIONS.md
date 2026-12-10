@@ -258,3 +258,13 @@ the H4 gap appears with fusion. Registered results stay as they are; these check
    pool ∈ {P1, P2} × K ∈ {100, 200, 300} × λ ∈ {0, 0.1, 0.3, 1}, read from the existing union batches, on validation
    and test (test labels read with purpose `M3-exploratory-matched`, logged). d1 is excluded (order-dependent batches
    exist only for its frozen setting on test).
+
+## 2026-12-10 ~13:10 — exploratory † item 3, after seeing the validation logit grid; before computing it
+Validation (item 2) showed the fp32 logit readouts of Qwen3-Reranker and bge peaking at λ = 1, the edge of the
+registered grid (Qwen logit P2/300/λ1 = 0.719 vs registered sigmoid 0.684; GLiDE-0.4B gen 0.729). The registered
+fusion adds λ·z(pool) to the raw score, so λ is not comparable across score scales (P 0–1, expected level 0–4, logits
+about ±10). **Scale-free fusion †:** s' = z(s) + λ·z(pool), both z over the K candidates, λ ∈ {0, 0.1, 0.3, 1, 3},
+for every order-invariant scorer and readout (GLiDE ×3 formats ×2 sizes, Qwen and bge sigmoid and fp32 logit), all
+pools and K. Per scorer, (pool, K, λ) chosen on validation by the registered rule; test evaluated once for these
+choices, with paired bootstrap of GLiDE-0.4B gen minus each stock readout (same rule as H4). The registered results
+and H4 verdict stay as reported; these are labelled exploratory in the paper.

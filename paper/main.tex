@@ -43,24 +43,23 @@ a.akanova@astanait.edu.kz}
 
 \begin{abstract}
 A digital university that tracks the skills its graduates need must map
-free-text job ads to a skill taxonomy such as ESCO. The 2026 WorkRB challenge
-graded this task against all 13,891 ESCO skills; every system that beat the
-109.5M-parameter baseline used at least 4.6B parameters and almost all were
-trained on the benchmark, so the band between baseline scale and the field
-was left empty. We fill it with rerankers used exactly as released: the
-baseline's top-300 candidates are rescored by small \emph{decision models}
-(GLiDE-0.4B, GLiDE-2B, d1-2B), which answer a yes/no or graded question in one
-forward pass, and by stock rerankers of matched size. All settings were frozen
-on validation and committed before the public test labels were read once. On
-1,873 test queries, GLiDE-2B on the baseline's candidates reaches macro
-nDCG@100 0.747 at 2.0B parameters, +0.118 [0.113, 0.123] over the baseline
-(0.629), about three quarters of the way to the smallest sized leaderboard
-entry (0.782); GLiDE-0.4B reaches 0.721 at 0.5B. At matched size the decision
-model gains 3.4 times as much as Qwen3-Reranker-0.6B (+0.054 [0.050, 0.057]).
-A generic yes/no question keeps 92\% of the gain of the annotation cascade's
-own questions, a provenance screen finds no sign of label leakage, and the
-original human positives keep their average precision overall but lose it on
-one of four datasets.
+job-ad text to a skill taxonomy such as ESCO. In the 2026 WorkRB challenge,
+which grades this task against all 13,891 ESCO skills, every system whose size
+was reported used at least 42 times the parameters of the 109.5M-parameter
+baseline, and most documented systems were trained on the benchmark's graded
+labels. We test what fits into that gap without training. The baseline's
+top-300 candidates are rescored by released \emph{decision models}
+(GLiDE-0.4B, GLiDE-2B, d1-2B), which answer a question about an input in one
+forward pass, and by stock rerankers of similar size; the new score is fused
+with the baseline's. Settings were chosen on 286 validation queries and
+committed before a single run on the public test labels. On 1,873 test
+queries, GLiDE-2B reaches macro nDCG@100 0.747 [0.741, 0.753] at 2.0B
+parameters, +0.118 over the baseline (0.629), at 37 GPU-minutes per 1,000
+queries; with a generic yes/no question it reaches 0.734, and GLiDE-0.4B
+reaches 0.721 at 0.5B. %ABS_H4%
+A provenance screen shows no sign of label leakage, but the rerankers lift
+LLM-added top-grade skills above human-labelled ones and lose average
+precision on one of four datasets.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -71,38 +70,35 @@ skill extraction, ESCO, reranking, decision models, efficiency, digital universi
 Identifying skills in online job ads is an established research area with a
 range of skill bases and methods~\cite{Khaouja2021}. Linking job-ad sentences
 to a taxonomy lets vacancies, curricula and learner profiles be compared in one
-vocabulary. For a digital university that personalises
-learning towards career goals, this mapping is the entry point: if the skills
-read from the labour market are wrong, every recommendation built on them
-inherits the error.
+vocabulary; for a digital university that steers learning towards career
+goals, it is the step that reads the labour market.
 
-Evaluation of this task changed in 2026. Earlier benchmarks scored a system
+Evaluation of this step changed in 2026. Earlier benchmarks scored a system
 against a handful of human positives per sentence~\cite{Decorte2022,Decorte2023,Magron2024}.
 The WorkRB skill-extraction challenge~\cite{Veys2026}, built on the WorkRB
 benchmark~\cite{DeLange2026}, graded every query against all ESCO skills on a
 0--4 scale with an LLM cascade and ranked 154 submissions by graded nDCG@100.
-The field closed most of the gap to its best systems by scale: the challenge
-report finds that every system it could size uses at least 42 times the
+Its report finds that every system it could size uses at least 42 times the
 parameters of the 109.5M CurriculumMatch baseline, that ``nobody competed at
 the baselines' scale'', and that the challenge leaves open what such a system
-could reach~\cite[Sec.~8.4]{Veys2026}. Most documented entries were trained on
-the released graded validation labels~\cite[Sec.~8.3]{Veys2026}.
+could reach~\cite[Sec.~8.4]{Veys2026}; 11 of the 13 entries that shipped code
+were trained on the released graded labels~\cite[Sec.~8.3]{Veys2026}.
 
-We ask what a system \emph{inside} that empty band can reach without any
-training. Recently released \emph{decision models} are trained to answer a
-question about a given input with calibrated probabilities in a single
-forward pass~\cite{Allahyar2026}. That is the shape of a pointwise reranker,
-and decision models have been tried as rerankers for retrieval-augmented
-generation with binary relevance~\cite{Li2026RAG}; graded skill relevance at
-the baseline's scale has not been studied. Our contributions are:
+We ask what a system inside that gap reaches with no task-specific training.
+Recently released \emph{decision models} are trained to answer a question
+about a given input with a probability distribution over the offered answers
+in a single forward pass~\cite{Allahyar2026}. That is the shape of a pointwise
+reranker; decision models have been tried as rerankers for retrieval-augmented
+generation~\cite{Li2026RAG}, but not on graded skill relevance or at the
+baseline's scale. Our contributions are:
 \begin{itemize}
-\item a training-free reranker of 2.0B parameters that lifts the official
-baseline from 0.629 to 0.747 test nDCG@100, and of 0.5B that reaches 0.721;
-\item a matched-size comparison of judge-trained decision models with stock
-rerankers, and of generic against cascade-shaped questions;
-\item integrity checks on public test labels: frozen settings, a provenance
-screen and the effect on the original human positives, with all code,
-decisions and audits released.
+\item a 2.0B-parameter reranker without task-specific training that lifts the
+official baseline from 0.629 to 0.747 test nDCG@100, and a 0.5B one that
+reaches 0.721, with their compute cost;
+\item a comparison of decision models with stock rerankers of similar size,
+at the frozen settings and at matched settings, and of question wordings;
+\item integrity checks for public test labels: frozen settings, a provenance
+screen and the effect on the original human positives.
 \end{itemize}
 
 \section{Related Work}
@@ -110,31 +106,39 @@ decisions and audits released.
 postings~\cite{Zhang2022} to ESCO skills~\cite{Decorte2022}; TechWolf adds a
 set of job-ad sentences~\cite{Decorte2023} and SkillSkape is a synthetic
 job-posting set~\cite{Magron2024}. Bi-encoders trained for this mapping
-(ConTeXT-match, the basis of one of our pools) are described
+(ConTeXT-match, part of one of our pools) are described
 in~\cite{Decorte2025Encoders}. The WorkRB challenge re-annotated these sets
 with graded relevance; its report describes the labels, the leaderboard and
 the size of every system that shipped code~\cite{Veys2026}.
 
 \emph{LLM reranking.} Pointwise rerankers score one query--document pair at a
 time, e.g.\ by reading the logits of generated relevance tokens as
-probabilities~\cite{Nogueira2020};
-listwise LLM rerankers order a window of passages~\cite{Sun2023}. Qwen3-Reranker
-scores a pair by the probability of ``yes'' against ``no'' and comes in 0.6B,
-4B and 8B sizes~\cite{Zhang2025Qwen3}; bge-reranker-v2-m3 is built on the
-multilingual BGE-M3 model~\cite{Chen2024M3} (model card). For ESCO, LLM reranking of
-retrieved candidates has been used zero-shot~\cite{Clavie2023}.
+probabilities~\cite{Nogueira2020}; listwise LLM rerankers order a window of
+passages~\cite{Sun2023}. Asking a zero-shot pointwise LLM ranker for one of
+several relevance levels and ranking by the expected level improved over
+yes/no on eight BEIR datasets~\cite{Zhuang2024}; our five-level question uses
+the same readout. Qwen3-Reranker scores a pair by the probability of ``yes''
+against ``no'' and comes in 0.6B, 4B and 8B sizes~\cite{Zhang2025Qwen3};
+bge-reranker-v2-m3 is built on the multilingual BGE-M3 model~\cite{Chen2024M3}
+(model card). For ESCO, LLM reranking of retrieved candidates has been used
+zero-shot~\cite{Clavie2023}.
 
 \emph{Decision models.} GLiDE is distilled from reasoning teachers into models
 of 0.4B to 27B parameters that return a categorical distribution over the
 offered answers in one forward pass, without generating
 tokens~\cite{Allahyar2026}. Liquid AI's d1 models answer several named
-questions about one input in one call\footnote{\url{https://huggingface.co/LiquidAI/d1-2B};
-no paper was available. Model cards: \url{https://huggingface.co/fastino},
-\url{https://huggingface.co/Qwen/Qwen3-Reranker-0.6B},
-\url{https://huggingface.co/BAAI/bge-reranker-v2-m3}.}.
-Li and Xie found that a 27B decision model could match a dedicated 0.6B
-reranker on binary RAG benchmarks only after limiting candidate length, while
-the reranker stayed faster and lighter~\cite{Li2026RAG}.
+questions about one input in one call\footnote{No paper was available.
+Weights (Hugging Face): LiquidAI/d1-2B, fastino/GLiDE-0.4B and GLiDE-2B,
+Qwen/Qwen3-Reranker-0.6B, BAAI/bge-reranker-v2-m3; pinned revisions are in the
+released code.}. Li and Xie found that a 27B decision model matched a
+dedicated 0.6B reranker on RAG benchmarks only after limiting candidate
+length, while the reranker stayed faster and lighter~\cite{Li2026RAG}.
+
+\emph{LLM-judged labels.} When evaluation labels come from an LLM, systems
+that rerank with a similar LLM can be scored too high: re-ranking with the
+judge itself inflated nDCG and reordered the top systems against human
+judgments~\cite[Sec.~4]{Clarke2024}. The WorkRB labels are of this kind, which
+is why we test question wording and human positives separately.
 
 \section{Method}
 \emph{Candidate pools.} P1 is the CurriculumMatch baseline (0.11B); P2 fuses
@@ -142,65 +146,94 @@ z-scored CurriculumMatch and ConTeXT-match scores (0.6/0.4) per query
 (0.22B). The pool's top-$K$ skills ($K\in\{100,200,300\}$) are rescored; ranks
 below $K$ keep the pool order.
 
-\emph{Scorers.} Three decision models (GLiDE-0.4B, GLiDE-2B, d1-2B) and two
-stock rerankers of the smallest size class (bge-reranker-v2-m3,
-Qwen3-Reranker-0.6B), all with released weights and settings, bf16, no
-fine-tuning. The skill text is the ESCO preferred label and description.
+\emph{Scorers.} Three decision models (GLiDE-0.4B, GLiDE-2B, d1-2B) and the smallest
+members of two current stock reranker families (bge-reranker-v2-m3,
+Qwen3-Reranker-0.6B), in bf16 (bge in fp32), with no fine-tuning. A skill is
+shown as ``ESCO label: description''.
 
-\emph{Questions.} Decision models get one of three formats. \emph{gen}: one
-generic yes/no question (``does the text require or demonstrate this
-skill?''), score $=P(\text{yes})$. \emph{gate}: three yes/no questions that
-follow the cascade's gates (domain, activity, granularity); score
+\emph{Questions.} Decision models get one of three formats
+(Table~\ref{tab:questions}). \emph{gen}: one generic yes/no question, score
+$=P(\text{yes})$. \emph{gate}: three yes/no questions that follow the
+cascade's published gates (domain, activity, granularity), score
 $p_1+p_1p_2+p_1p_2p_3\in[0,3]$. \emph{score}: one question with five ordered
-levels; score = expected level. Stock rerankers use their own instruction.
+levels written from the benchmark's grade definitions, score = expected level.
+\emph{gate} and \emph{score} therefore share wording with the labelling
+process; \emph{gen} does not. Qwen3-Reranker gets the \emph{gen} question as
+its task instruction; bge-reranker takes none. SkillNorm (skill term
+$\rightarrow$ skill) uses term-level variants.
+
+\begin{table}[t]
+\centering
+\caption{Questions for job-ad text (released code: all wordings)}
+\label{tab:questions}
+\footnotesize
+\begin{tabular}{@{}p{0.11\columnwidth}p{0.83\columnwidth}@{}}
+\toprule
+gen & Does this job-ad text require or clearly imply the following skill?\\
+gate & (1) Does the skill belong to the same occupational field as the work
+described? (2) Is its activity mentioned in, or directly implied by, the text?
+(3) Does it match the text at the right level of detail, neither much broader
+nor much narrower?\\
+score & How well does the skill match this job-ad text? 0 unrelated,
+1 plausible (same field, not pointed to), 2 related (right activity, much
+broader or narrower), 3 implied, 4 explicit.\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \emph{Fusion.} The final score is $s'=s+\lambda\,z(\text{pool score})$ over the
-$K$ candidates, $\lambda\in\{0,0.1,0.3,1\}$; ties go to the pool score.
+$K$ candidates, $\lambda\in\{0,0.1,0.3,1\}$; ties go to the pool score. No
+model sees a gradient; the pool, $K$, $\lambda$ and format are chosen on
+labelled validation queries.
 
 \section{Protocol}
 \emph{Data and metric.} WorkRB 0.6.0 graded tasks: House, Tech, TechWolf,
-SkillSkape (sentence $\rightarrow$ skills) and SkillNorm (skill phrase
-$\rightarrow$ skill); 286 validation queries (no TechWolf validation split)
-and 1,873 test queries~\cite{Veys2026}; nDCG@100 with gain $2^g-1$
-\cite{Jarvelin2002}, macro over tasks. Our own implementation gives the same
-values as WorkRB's evaluator and reproduces the baseline's published 0.6292.
+SkillSkape (sentence $\rightarrow$ skills) and SkillNorm; 286 validation
+queries (no TechWolf validation split) and 1,873 test
+queries~\cite{Veys2026}; nDCG@100 with gain $2^g-1$~\cite{Jarvelin2002},
+macro over tasks. Our implementation gives the same values as WorkRB's
+evaluator and reproduces the baseline's published 0.6292.
 
 \emph{Pre-registration.} Test labels are public, so the plan, hypotheses and
-go rules were committed before any run, every change was logged with a date
-before computing, and the freeze was committed before the single test run.
-For each scorer and format the (pool, $K$, $\lambda$) with the best
-validation macro was frozen (ties within 0.005: smaller $K$, then P1). A guard
-logs every read of test labels. After each stage a fresh agent recomputed all
-numbers from the raw scores with independent code (five audits, all
-``pass with findings''; findings and responses are released).
+go rules were committed before any run, and every change was logged with a
+date before computing. For each scorer and format the (pool, $K$, $\lambda$)
+with the best validation macro was frozen (ties within 0.005: smaller $K$,
+then P1), and the freeze was committed before the single test run of the 11
+configurations. A guard logs every read of test labels; the earlier reads of
+the baseline's test scores, made to reproduce its published value, predate the
+guard. After each stage a fresh agent recomputed all numbers from the raw
+scores with independent code; findings and responses are released. Analyses
+added after the freeze are marked~$\dagger$.
 
-\emph{Hypotheses (test).} H1: the best frozen $\le$2.5B system beats its own
-pool, 95\% CI lower bound $>0.05$. H2: \emph{gen} keeps $\ge$80\% of the gain of
-\emph{gate} (GLiDE-2B). H3a: the provenance statistic of~\cite[Sec.~7]{Veys2026},
-the probability that a human positive is ranked above an equally graded
-jury-added skill (0.5 without access to the human labels; leaking systems reach
+\emph{Hypotheses (test).} H1: the best frozen system of $\le$2.5B beats its
+own pool, 95\% CI lower bound $>0.05$. H2: \emph{gen} keeps $\ge$80\% of the
+gain of \emph{gate} (GLiDE-2B, point estimate, each at its frozen setting).
+H3a: the provenance statistic of~\cite[Sec.~7]{Veys2026}, the probability that
+a human positive is ranked above an equally graded (grade 4) skill added by
+the LLM jury (0.5 without access to the human labels; leaking systems reach
 1.0), lies in [0.40, 0.70] on each extraction task. H3b: MAP on the original
-human positives drops by at most 0.02. H4: GLiDE-0.4B vs the better stock
-reranker, 95\% CI excludes 0. CIs are paired bootstrap over queries within
-task (10,000 draws).
+human positives drops by at most 0.02. H4: GLiDE-0.4B \emph{gen} vs the better
+stock reranker, 95\% CI excludes 0. CIs are paired bootstrap over queries
+within task (10,000 draws); they cover query sampling, not label noise or
+selection. The four tests are pre-registered and their effects are far from
+the decision bounds, so we apply no multiplicity correction.
 
-\emph{Hardware.} Scoring ran on NVIDIA L40S GPUs (one, then two identical
-machines; re-scored batches were bit-identical); scores agreed with a
-MacBook run on the same batches (Kendall $\tau\ge0.98$). The GPU is a
-measuring instrument: no model saw a gradient.
+\emph{Hardware.} Scoring ran on NVIDIA L40S GPUs; check batches re-scored on a
+second identical machine were bit-identical, and short runs on a
+MacBook (Apple M-series, MPS) agreed with the GPU (Kendall $\tau\ge0.98$).
 
 \section{Results}
 \begin{table*}[t]
 \centering
-\caption{Test nDCG@100 of the frozen configurations (1,873 queries). Params: billions at inference, pool included.
-Gain: over the configuration's own pool; 95\% CIs for all gains have half-width $\le$0.005.}
+\caption{Test nDCG@100 of the frozen configurations (1,873 queries). Q: question format. Params: billions at
+inference, pool included. Gain: over the configuration's own pool (P1 or P2); 95\% CIs of all gains have half-width
+$\le$0.005. Formats of one model differ by less than the registered minimum effect and are not ranked.}
 \label{tab:main}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{llcccccccccc}
 \toprule
 Scorer & Q & Pool/$K$ & $\lambda$ & Params & House & Tech & TechWolf & SkillSkape & SkillNorm & Macro & Gain\\
 \midrule
-% rows generated by output/research/article3/src/tables.py (tables/main_rows.tex)
 \multicolumn{4}{l}{P1: CurriculumMatch (baseline)} & 0.11 & 0.575 & 0.602 & 0.606 & 0.701 & 0.662 & 0.629 & -- \\
 \multicolumn{4}{l}{P2: CM + ConTeXT fusion} & 0.22 & 0.598 & 0.621 & 0.620 & 0.703 & 0.660 & 0.640 & -- \\
 \midrule
@@ -222,84 +255,135 @@ bge-Rr-v2-m3 & -- & P2/100 & 0.3 & 0.79 & 0.603 & 0.625 & 0.626 & 0.708 & 0.682 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/size_score.pdf}
-\caption{Size against test score. Grey: leaderboard systems sized in~\cite[Table~5]{Veys2026} (hollow: lower bound,
-calls a hosted model). Ours use no training.}
+\caption{Size against test score. Grey: leaderboard entries sized in~\cite[Table~5]{Veys2026} (hollow: lower
+bound, calls a hosted model). Ours use no task-specific training.}
 \label{fig:size}
 \end{figure}
 
 \emph{Efficiency (H1).} Table~\ref{tab:main} and Fig.~\ref{fig:size} give the
 test results. GLiDE-2B with the five-level question on the baseline's
-top-300 reaches 0.747, a gain of +0.118 [0.113, 0.123] over the baseline, so
-H1 holds. It is 18 times the baseline's parameters, against 42--2,226 times
-for the sized leaderboard~\cite[Table~5]{Veys2026}, and covers 77\% of the
-distance from the baseline to the smallest sized entry (0.782, a lower bound
-on size) and 81\% to the smallest entry without a hosted model (0.775,
-8.4B). GLiDE-0.4B reaches 0.721 at 0.5B. All three decision models gain on all
-five tasks, including TechWolf, which has no validation split. Every test
-macro lies 0.003--0.016 below its validation value, but the pools fell too:
-gains over the pool held, and the configurations rank almost identically on
-both splits (Spearman 0.95).
+top-300 reaches 0.747 [0.741, 0.753], a gain of +0.118 [0.113, 0.123] over
+the baseline, so H1 holds. It uses 18 times the baseline's parameters. The
+smallest sized leaderboard entry used at least 42 times (4.6B, a lower bound
+because it calls a hosted model) and the smallest fully sized one 77 times
+(8.4B)~\cite[Table~5]{Veys2026}. We cover 77\% of the distance from the
+baseline to the former (0.782), 81\% to the latter (0.775) and 54\% to the
+winner (0.846). With the generic question, which shares no wording with the
+labelling process, GLiDE-2B reaches 0.734; GLiDE-0.4B reaches 0.721 at 0.5B.
+All three decision models gain on all five tasks, including TechWolf, which has
+no validation split. Every test macro lies 0.003--0.016 below its validation
+value, but the pools fell too: the gains held, and the configurations rank
+almost identically on both splits (Spearman 0.95).
 
-\emph{Scorer type (H4).} At matched size the decision model is clearly
+\emph{Cost.} Parameters are not compute: a reranker runs one forward pass per
+candidate. Table~\ref{tab:cost} gives the measured test-run throughput. At
+$K=300$, GLiDE-2B needs 2.2\,s of L40S time per query, 37 GPU-minutes and
+about \$1.1 per 1,000 queries; GLiDE-0.4B needs 9 minutes. The leaderboard
+reports no compute, so we compare parameters only. On a MacBook (MPS),
+4-query runs of GLiDE-0.4B gave 11.5 pairs/s (\emph{gen}) and 2.8 pairs/s
+(\emph{gate}): an overnight batch, not an interactive service.
+
+\begin{table}[t]
+\centering
+\caption{Cost of the frozen configurations on one L40S (test run; \$1.74/h).
+Ties: share of candidates whose score ties with another}
+\label{tab:cost}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & Params & $K$ & pairs/s & s/query & min/1k & \$/1k & ties \%\\
+\midrule
+GLiDE-2B score & 1.99 & 300 & 133 & 2.2 & 37 & 1.09 & 0 \\
+GLiDE-0.4B gen & 0.51 & 300 & 569 & 0.5 & 9 & 0.25 & 22 \\
+d1-2B gate & 2.14 & 300 & 119 & 2.5 & 42 & 1.22 & 0 \\
+Qwen3-Rr-0.6B  & 0.81 & 200 & 653 & 0.3 & 5 & 0.15 & 73 \\
+bge-Rr-v2-m3  & 0.79 & 100 & 541 & 0.2 & 3 & 0.09 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Scorer type (H4).} At the frozen settings the decision model is clearly
 ahead: GLiDE-0.4B (0.721) exceeds Qwen3-Reranker-0.6B (0.667) by +0.054
-[0.050, 0.057], and bge-reranker-v2-m3 barely moves the pool (+0.008). The
-comparison is between frozen configurations, not a controlled ablation, and
-Qwen3-Reranker's bf16 scores tie for 73\% of candidates (22\% for GLiDE-0.4B
-\emph{gen}); we therefore claim the ranking, not its cause.
+[0.050, 0.057], so H4 holds; over the common pool P2 its gain is 3.0 times
+Qwen's (+0.081 vs +0.027). %H4_MATCHED%
 
-\emph{Circularity (H2).} If the gain came from echoing the cascade's own
+%MATCHED_TABLE%
+
+\emph{Question wording (H2).} If the gain came from echoing the cascade's
 gate questions, the generic question should lose most of it. It does not:
 GLiDE-2B \emph{gen} keeps 92\% [90, 94] of the \emph{gate} gain (89\% of
-\emph{score}), so H2 holds; for d1-2B the ratio is 0.94 [0.91, 0.97] with
-both gains taken over P2.
+\emph{score}), so H2 holds. For d1-2B the ratio is 1.08 at the frozen pools and
+0.94 [0.91, 0.97] with both gains taken over P2, but d1 \emph{gen} ties on
+77\% of candidates. Wording invariance does not exclude judgement shared with
+the LLM jury (Section~\ref{sec:lim}).
 
-\emph{Leakage and human positives (H3).} The provenance statistic of
-GLiDE-2B is 0.51, 0.62, 0.59 and 0.45 on House, Tech (48 queries), TechWolf
-and SkillSkape, inside [0.40, 0.70], so H3a holds. Rerankers mostly lower it
-relative to their pool (GLiDE-2B on all four tasks): jury-added grade-4 skills
-rise relative to the human ones. MAP on the original human positives is 0.477 against the pool's 0.465
-(+0.012 [$-$0.004, 0.028]), so H3b holds on average; it falls on SkillSkape
-($-$0.055 [$-$0.078, $-$0.032]) and rises on House.
+\emph{Leakage and human positives (H3).} Table~\ref{tab:h3} gives the
+provenance statistic and MAP on the original human positives. For GLiDE-2B the
+statistic lies in [0.45, 0.62], inside [0.40, 0.70], so H3a holds: there is no
+sign of access to the human labels. It is lower than the pool's on all four
+tasks, though: among top-grade skills, the reranker prefers the ones the LLM
+jury added. MAP is 0.477 against the pool's 0.465 (+0.012 [$-$0.004, 0.028]),
+so H3b holds on average, but it rises on House and TechWolf and falls on
+SkillSkape.
+
+\begin{table}[t]
+\centering
+\caption{GLiDE-2B \emph{score} vs its pool P1 on the original human positives (test). Prov.: provenance
+statistic over $n$ queries that have both human and jury-added grade-4 skills. MAP: full ranking, $N$ queries}
+\label{tab:h3}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & $n$ & \multicolumn{2}{c}{Prov.} & $N$ & \multicolumn{2}{c}{MAP} & $\Delta$MAP [95\% CI]\\
+ & & P1 & ours & & P1 & ours & \\
+\midrule
+House & 99 & 0.64 & 0.51 & 261 & 0.382 & 0.434 & +0.053 [+0.015, +0.090] \\
+Tech & 48 & 0.65 & 0.62 & 338 & 0.487 & 0.497 & +0.010 [-0.023, +0.043] \\
+TechWolf & 93 & 0.67 & 0.59 & 324 & 0.454 & 0.495 & +0.041 [+0.007, +0.076] \\
+SkillSkape & 188 & 0.60 & 0.45 & 500 & 0.536 & 0.481 & -0.055 [-0.077, -0.033] \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \emph{Top of the list.} Graded-0 skills in the top 10 fall from 1.10 per query
 for the baseline to 0.47 for GLiDE-2B (0.79 for Qwen3-Reranker); the
 challenge winner has 0.15~\cite[Sec.~8.3]{Veys2026}.
 
-\emph{Cost.} On one L40S the registered screen ran at 560 (GLiDE-0.4B
-\emph{gen}), 119 (GLiDE-2B \emph{score}) and 636 (Qwen3-Reranker)
-candidate pairs per second; the GLiDE-2B test run took 79 GPU-minutes for
-1,873 queries ($\approx$340 candidates each). On a MacBook (Apple silicon,
-16\,GB) short runs gave 11.5 pairs/s for GLiDE-0.4B \emph{gen}, i.e.\ about
-seven hours per 1,000 queries at $K=300$: feasible in batch, not interactive.
+\section{Discussion and Limitations}\label{sec:lim}
+Released models of 0.5--2B parameters, without task-specific training, recover
+three quarters of the distance between the baseline and the smallest sized
+leaderboard entry, which used at least 4.6B parameters and, like most entries,
+training on the benchmark. A university that maps vacancy streams to ESCO for
+career tracking can run this on one GPU at about a dollar per thousand
+sentences, with a few hundred labelled sentences to set $K$ and $\lambda$. We
+test only this vacancy-to-ESCO step, not curricula, learner profiles or
+recommendations built on it.
 
-\section{Discussion and Limitations}
-Training-free models of 0.5--2B parameters recover most of the gap the
-challenge filled with tens to hundreds of billions of parameters and
-task-specific training. For a university that maps vacancy streams to ESCO
-for career tracking, this is the cost class of a single GPU or an overnight
-laptop batch, with no labelled data and no training pipeline to maintain.
-
-The limits are real. (i) The labels come from an LLM cascade whose ordering
+(i) \emph{Circular labels.} The labels come from an LLM cascade whose ordering
 agrees with a human expert at quadratic-weighted kappa
-0.69~\cite[Sec.~3.4]{Veys2026}, and the decision models were themselves
-distilled from LLM teachers~\cite{Allahyar2026}; H2 shows the gain does not
-depend on the cascade's wording, but it cannot rule out shared judgement.
-(ii) On SkillSkape the reranked lists place the original human positives
-lower; graded gains do not transfer to binary use on every dataset.
-(iii) Our best system remains 0.035 below the smallest sized leaderboard entry;
-leaderboard numbers are point estimates without per-query results, so we use
-them as context only. (iv) One benchmark, English only, and vendor models
-whose training data we cannot inspect. (v) Test labels were public; the
-commit trail, the access log and the provenance screen are our safeguards,
-and we are not on the official leaderboard. (vi) The decision models'
-advantage over the stock rerankers is shown for these configurations only;
-a precision check of tied scores is pending.
+0.69~\cite[Sec.~3.4]{Veys2026}, and the decision models were distilled from
+LLM teachers~\cite{Allahyar2026}. LLM-judged evaluation can favour LLM-based
+rankers~\cite{Clarke2024}. H2 shows the gain does not depend on the cascade's
+wording, but the lower provenance statistic suggests the rerankers share the
+jury's preferences; part of the gain may be agreement with the judge rather
+than with people. (ii) On SkillSkape the reranked lists place the original
+human positives lower, so graded gains do not carry over to binary use on every
+dataset. (iii) We remain 0.035 below the smallest sized entry; leaderboard
+values are point estimates without per-query results, so we use them as
+context only. (iv) We tested no stock reranker of about 2B, so the 2B result
+is not compared with a same-size cross-encoder. (v) One benchmark, English
+only, and vendor models whose training data we cannot inspect. (vi) Test
+labels were public; the commit trail, the access log and the provenance screen
+are our safeguards, and we are not on the official leaderboard.
 
 \section{Conclusion}
-Used exactly as released, a 2B decision model lifts graded skill extraction
-from 0.629 to 0.747 nDCG@100 at 18 times the baseline's size, where every
-sized challenge entry used at least 42 times, and a 0.4B one reaches 0.721.
-Code, frozen settings, decision log and audits are released with the paper.
+Used as released, a 2B decision model lifts graded skill extraction from
+0.629 to 0.747 nDCG@100 at 18 times the baseline's size and about a dollar of
+GPU time per thousand sentences, where every sized challenge entry used at
+least 42 times; a 0.4B one reaches 0.721. Code, frozen settings, decision log
+and audits will be released with the paper.
 
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEtranCTL,refs}

@@ -23,7 +23,7 @@ plt.rcParams.update({"font.size": 7, "font.family": "serif", "axes.linewidth": 0
 fig, ax = plt.subplots(figsize=(3.45, 2.25))
 for name, p, s, lb in BOARD:
     ax.scatter(p, s, s=14, facecolors="none" if lb else GRAY, edgecolors=GRAY, linewidths=0.8, zorder=2)
-ax.scatter([], [], s=14, color=GRAY, label="leaderboard (trained / hosted†)")
+ax.scatter([], [], s=14, color=GRAY, label="leaderboard, sized entries (hollow: lower bound)")
 ax.scatter(0.1095, 0.6292, s=22, marker="D", color=INK, zorder=3)
 ax.annotate("CurriculumMatch\n(baseline)", (0.1095, 0.6292), xytext=(4, -9), textcoords="offset points", fontsize=6)
 for cfg, lab in LABEL.items():
@@ -35,8 +35,8 @@ for cfg, lab in LABEL.items():
                linewidths=0.8, zorder=4)
     ax.annotate(lab, (x, y), xytext=(-4, 4) if cfg != "d2_gate" else (4, -8), textcoords="offset points",
                 fontsize=6, ha="right" if cfg != "d2_gate" else "left")
-ax.scatter([], [], s=26, marker="o", color=BLUE, label="ours: decision model, no training")
-ax.scatter([], [], s=26, marker="s", color=ORANGE, label="ours: stock reranker, no training")
+ax.scatter([], [], s=26, marker="o", color=BLUE, label="ours: decision model")
+ax.scatter([], [], s=26, marker="s", color=ORANGE, label="ours: stock reranker")
 ax.set_xscale("log")
 ax.set_xlim(0.07, 400)
 ax.set_ylim(0.60, 0.87)

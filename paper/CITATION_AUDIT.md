@@ -1,7 +1,7 @@
 # Article 3 — citation audit (2026-12-10)
 
 Every sentence of `main.tex` that cites a work, checked against that work's full text (abstract-only marked).
-References entered only through `add_bibtex`. `check_bib` 2026-12-10: 16 entries, all DOIs resolve, 7 Scopus-indexed
+References entered only through `add_bibtex`. `check_bib` 2026-12-10: 18 entries (after R1), all DOIs resolve, 8 Scopus-indexed
 (44 %), 0 self-citations. Readings: challenge paper PDF read directly (pp. 9–13) plus HTML Secs. 1–6 by a reading
 agent; others by reading agents on arXiv HTML / ACL PDFs (reports kept in the session log). Rows reused from
 `papers/article2/CITATION_AUDIT.md` say so.
@@ -30,6 +30,8 @@ agent; others by reading agents on arXiv HTML / ACL PDFs (reports kept in the se
 | Decorte2023 | TechWolf job-ad sentence set | reused from Article 2 audit | full text |
 | Decorte2025Encoders | ConTeXT-match bi-encoder | reused from Article 2 audit (Secs. I, V–VI) | full text |
 | Magron2024 (JobSkape) | SkillSkape is a synthetic job-posting dataset | Abstract; full PDF obtained (ESCO-based generation, Sec. 3) | full text (descriptive use only) |
+| Zhuang2024 (NAACL 2024 short) | zero-shot pointwise LLM ranker asked for one of several relevance levels, ranked by expected level, improved over yes/no on eight BEIR datasets | Sec. 3.2–3.3 (Eq. 2, expected relevance, y_k = k), Sec. 4 (8 BEIR sets, FLAN PaLM2 S), Sec. 5 / Table 2 | full text (PDF) |
+| Clarke2024 (arXiv 2412.17156v3) | LLM-judged evaluation can favour LLM-based rankers; re-ranking with the judge inflated nDCG and reordered top systems vs human judgments | Sec. 4.2–4.3 ("Simulation of Circularity": Kendall tau 0.63 overall, −0.40 top 5; inflated NDCG), Sec. 5 | full text (HTML) |
 | Jarvelin2002 | (n)DCG with graded relevance and rank discount | ACM page 403 | abstract-only (descriptive); author: AITU library copy if a formula is quoted |
 
 Not cited from a paper: d1-2B (model card + vendor blog only; footnote URL), Qwen3-Reranker / bge-reranker /

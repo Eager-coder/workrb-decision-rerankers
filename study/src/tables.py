@@ -39,3 +39,37 @@ for c in order:
 (OUT / "throughput.json").write_text(json.dumps(t, indent=1))
 print("\n".join(rows))
 print(t)
+
+# ---- H3 per task (provenance with n; MAP on original human positives, g2_score vs its pool P1, paired bootstrap) --
+import numpy as np
+import pandas as pd
+pq = pd.read_csv(ROOT / "out/m3/per_query_metrics.csv")
+TN = {"house": "House", "tech": "Tech", "techwolf": "TechWolf", "skillskape": "SkillSkape"}
+h3 = A["H3a"]
+rng = np.random.default_rng(20261210)
+rows3 = []
+for t in TN:
+    w = pq[pq.task == t].pivot(index="qid", columns="system", values="ap")[["pool_P1", "g2_score"]].dropna()
+    d = (w.g2_score - w.pool_P1).to_numpy()
+    bs = d[rng.integers(0, len(d), size=(10_000, len(d)))].mean(axis=1)
+    pv = h3["all_systems_mean"][t]
+    rows3.append(f"{TN[t]} & {h3['n_queries'][t]} & {pv['pool_P1']:.2f} & {pv['g2_score']:.2f} & {len(d)} & "
+                 f"{w.pool_P1.mean():.3f} & {w.g2_score.mean():.3f} & {d.mean():+.3f} [{np.percentile(bs, 2.5):+.3f}, "
+                 f"{np.percentile(bs, 97.5):+.3f}] \\\\")
+(OUT / "h3_rows.tex").write_text("\n".join(rows3) + "\n")
+print("\n".join(rows3))
+
+# ---- cost: test-run throughput on one L40S (out/m3/scores meta), deployment at the frozen K -----------------------
+import gzip
+PRICE = 1.74  # USD per hour, Brev l40s-48gb.1x (SPEND.md)
+rowsc = []
+for c in ("g2_score", "g04_gen", "d2_gate", "qr_rr", "br_rr"):
+    meta = {k: v for k, v in json.load(gzip.open(ROOT / f"out/m3/scores/{c}.json.gz")).items() if k != "queries"}
+    f = FZ[c]
+    rate = meta["pairs_per_s"]
+    gmin = 1000 * f["K"] / rate / 60
+    rowsc.append(f"{NAME[f['scorer']]} {FMT[f['format']] if f['format'] != 'rr' else ''} & {POOL[f['pool']] + SIZE[f['scorer']]:.2f} & "
+                 f"{f['K']} & {rate:.0f} & {f['K'] / rate:.1f} & {gmin:.0f} & {gmin / 60 * PRICE:.2f} & "
+                 f"{100 * A['tie_share'][c]:.0f} \\\\")
+(OUT / "cost_rows.tex").write_text("\n".join(rowsc) + "\n")
+print("\n".join(rowsc))

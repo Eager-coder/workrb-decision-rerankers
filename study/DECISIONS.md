@@ -268,3 +268,17 @@ for every order-invariant scorer and readout (GLiDE ×3 formats ×2 sizes, Qwen 
 pools and K. Per scorer, (pool, K, λ) chosen on validation by the registered rule; test evaluated once for these
 choices, with paired bootstrap of GLiDE-0.4B gen minus each stock readout (same rule as H4). The registered results
 and H4 verdict stay as reported; these are labelled exploratory in the paper.
+
+## 2026-12-10 ~14:50 — exploratory † item 4: a ~2B stock reranker (author's go 2026-12-10); before computing
+Question (R1 finding 7, R2): does the 2B result need a decision model, or does any good ~2B reranker read correctly
+reach it? Model: **Qwen/Qwen3-VL-Reranker-2B** (2.13B, Apache-2.0, revision 4bd860ac4f15ad1897a214615cccc700f8f71818),
+same family as Qwen3-Reranker-0.6B; sentence-transformers CrossEncoder as on the model card, **raw logit readout**
+(the card's default LogitScore head), instruction = `QR_INSTRUCTION` (as for Qwen3-Reranker-0.6B), skill text as for
+all scorers. Precision: fp32 weights if the smoke test projects ≤ 3 GPU-hours for val + test; otherwise bf16 weights
+(tie share reported). Batches: the same M2 validation and M3 test union batches (P1 ∪ P2 top-300). Analysis: as items
+2–3 (`x_matched.py` raw and z, `x_select.py`): per-scorer (pool, K, λ) on validation by the freeze rule, one test read
+(purpose `M3-exploratory-matched`), paired bootstrap of GLiDE-2B score / gen and GLiDE-0.4B gen minus this reranker.
+Reading of outcomes, fixed now: GLiDE-2B ahead with 95% CI excluding 0 on test → "at matched size a decision model
+used as released beats this stock reranker"; CI including 0 or reranker ahead → the paper's framing moves from
+decision models to small rerankers (title is the author's decision). GPU: one L40S, stopped automatically by a local
+watcher when scoring ends; expected spend ≈ $3 (total ≈ $30.5, above the $30 stop rule, authorised by the author).

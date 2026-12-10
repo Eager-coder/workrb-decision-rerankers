@@ -35,4 +35,5 @@
 - [x] final build (5 pages, A4, fonts embedded, columns balanced); acknowledgement; repository link
 - [x] numbers re-verified: `m3_analysis.py test` reproduces `analysis.json` byte-identically from the committed
   gzipped scores (loader fixed); four table cells corrected for double rounding; d1 CI rounded outward
-- [ ] (author) make the release repository public before submitting; supervisor sign-off; submit on CMT by 17 Dec
+- [x] release repository public 2026-12-10; supervisor agreed as co-author 2026-12-10
+- [ ] (author) submit on CMT by 20 Dec (deadline moved from 17 Dec)

@@ -23,6 +23,6 @@ Stop and ask the author if this would exceed $30 (DECISIONS 2026-12-10). Instanc
 | art3-l40s (restart 3) | 2026-12-10 ~14:45 | 2026-12-10 18:05 (stopped by watcher) | ~3.3 | ~$5.8 | † item 4: Qwen3-VL-Reranker-2B fp32 logits, val + test |
 
 Estimated from session times: GPU ≈ $33.3. Actual, from the author's Brev balance on 2026-12-10 evening ($12.66 left of
-$50): ≈ $37.3 spent. The difference (≈ $4) is disk storage of stopped instances, billed at about $0.90/h (Brev console,
-per the author), plus boot/stop minutes not counted above. Both instances deleted 2026-12-10 ~18:30 (author approved);
+$50): ≈ $37.3 spent. The difference (≈ $4) is not itemised; likely causes are disk storage of stopped instances (exact
+hourly rate unknown) and boot/stop minutes not counted above. Both instances deleted 2026-12-10 ~18:30 (author approved);
 all GPU outputs are kept locally in `out/m3/scores/` and `out/x_logit/`. Stop rule raised to ~$33 by the author for item 4.

@@ -20,4 +20,9 @@ Stop and ask the author if this would exceed $30 (DECISIONS 2026-12-10). Instanc
 | art3-l40s-b (restart) | 2026-12-10 04:04 | 2026-12-10 08:51 (stopped) | ~4.8 | ~$8.3 | recheck, M3 test jobs B |
 | art3-l40s (restart 2) | 2026-12-10 ~12:00 | 2026-12-10 ~14:00 (stopped) | ~2.0 | ~$3.5 | † fp32 logit readout of bge and Qwen (val + test union batches) |
 
-GPU total ≈ $27.5 of the $50 credit (stop rule $30 not reached).
+| art3-l40s (restart 3) | 2026-12-10 ~14:45 | 2026-12-10 18:05 (stopped by watcher) | ~3.3 | ~$5.8 | † item 4: Qwen3-VL-Reranker-2B fp32 logits, val + test |
+
+Estimated from session times: GPU ≈ $33.3. Actual, from the author's Brev balance on 2026-12-10 evening ($12.66 left of
+$50): ≈ $37.3 spent. The difference (≈ $4) is disk storage of stopped instances, billed at about $0.90/h (Brev console,
+per the author), plus boot/stop minutes not counted above. Both instances deleted 2026-12-10 ~18:30 (author approved);
+all GPU outputs are kept locally in `out/m3/scores/` and `out/x_logit/`. Stop rule raised to ~$33 by the author for item 4.

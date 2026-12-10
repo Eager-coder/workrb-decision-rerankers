@@ -18,5 +18,6 @@ Stop and ask the author if this would exceed $30 (DECISIONS 2026-12-10). Instanc
 | art3-l40s-b | 2026-12-10 02:50 | 2026-12-10 03:09 (stopped) | ~0.3 | ~$0.55 | setup, A–B agreement (88/88 identical) |
 | art3-l40s (restart) | 2026-12-10 04:04 | 2026-12-10 09:08 (stopped; auto-stop failed on an expired Brev login, stopped by hand) | ~5.1 | ~$8.8 | recheck, M3 test jobs A |
 | art3-l40s-b (restart) | 2026-12-10 04:04 | 2026-12-10 08:51 (stopped) | ~4.8 | ~$8.3 | recheck, M3 test jobs B |
+| art3-l40s (restart 2) | 2026-12-10 ~12:00 | 2026-12-10 ~14:00 (stopped) | ~2.0 | ~$3.5 | † fp32 logit readout of bge and Qwen (val + test union batches) |
 
-GPU total ≈ $24.0 of the $50 credit (stop rule $30 not reached).
+GPU total ≈ $27.5 of the $50 credit (stop rule $30 not reached).

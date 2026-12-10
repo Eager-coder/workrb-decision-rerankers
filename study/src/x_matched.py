@@ -1,6 +1,7 @@
 """Exploratory † (DECISIONS 2026-12-10 ~12:10, item 2): matched-setting table for order-invariant scorers.
 
-python src/x_matched.py val|test
+python src/x_matched.py val|test [raw|z]
+  raw: registered fusion s + lam*z(pool) (item 2); z: scale-free s' = z(s) + lam*z(pool), lam up to 3 (item 3).
 
 Every scorer (registered readouts from the union batches; plus fp32 raw-logit readouts of bge/Qwen from out/x_logit
 when present) is evaluated at every pool {P1,P2} x K {100,200,300} x lambda {0,0.1,0.3,1}: macro nDCG@100 and the
@@ -22,7 +23,8 @@ from rerank import candidates, pool_scores, rerank_row
 
 PURPOSE = "M3-exploratory-matched"
 SYS = ["g04_gen", "g04_gate", "g04_score", "g2_gen", "g2_gate", "g2_score", "qr_rr", "br_rr"]
-POOLS, KS, LAMS = ("P1", "P2"), (100, 200, 300), (0.0, 0.1, 0.3, 1.0)
+POOLS, KS = ("P1", "P2"), (100, 200, 300)
+LAMS = {"raw": (0.0, 0.1, 0.3, 1.0), "z": (0.0, 0.1, 0.3, 1.0, 3.0)}
 B, SEED = 10_000, 20261210
 OUT = ROOT / "out" / "x_matched"
 
@@ -41,7 +43,12 @@ def score_maps(split):
     return maps
 
 
-def per_query(split):
+def zs(x):
+    sd = x.std()
+    return (x - x.mean()) / sd if sd > 0 else np.zeros_like(x)
+
+
+def per_query(split, mode):
     maps = score_maps(split)
     rows = []
     for task in SPLIT_TASKS[split]:
@@ -57,26 +64,29 @@ def per_query(split):
                     s = np.array([m[qk][int(c)] for c in cand], dtype=np.float64)
                     _, cnt = np.unique(s, return_counts=True)
                     tie = float(cnt[cnt > 1].sum() / len(s))
-                    for lam in LAMS:
-                        order = rerank_row(prow, cand, s, lam, n=g.shape[1])[:100]
+                    sf = zs(s) if mode == "z" else s
+                    for lam in LAMS[mode]:
+                        order = rerank_row(prow, cand, sf, lam, n=g.shape[1])[:100]
                         nd = float(ndcg_from_ranking(order[None, :], g[i][None, :])[0])
                         rows.append((task, qid, name, pool, K, lam, nd, tie))
     return pd.DataFrame(rows, columns=["task", "qid", "sys", "pool", "K", "lam", "ndcg", "tie"])
 
 
-def main(split):
-    df = per_query(split)
+def main(split, mode="raw"):
+    df = per_query(split, mode)
+    tag = split if mode == "raw" else f"{split}_z"
     OUT.mkdir(parents=True, exist_ok=True)
     tasks = SPLIT_TASKS[split]
     grid = (df.groupby(["sys", "pool", "K", "lam", "task"])[["ndcg", "tie"]].mean().groupby(["sys", "pool", "K", "lam"])
             .mean().reset_index().rename(columns={"ndcg": "macro", "tie": "tie_share"}))
-    grid.to_csv(OUT / f"{split}_grid.csv", index=False)
+    grid.to_csv(OUT / f"{tag}_grid.csv", index=False)
+    df.to_csv(OUT / f"{tag}_per_query.csv.gz", index=False)
     rng = np.random.default_rng(SEED)
     n_q = {t: df[df.task == t].qid.nunique() for t in tasks}
     idx = {t: rng.integers(0, n_q[t], size=(B, n_q[t])) for t in tasks}
     diffs = []
     stock = [s for s in df.sys.unique() if s.startswith(("qr", "br"))]
-    for pool, K, lam in product(POOLS, KS, LAMS):
+    for pool, K, lam in product(POOLS, KS, LAMS[mode]):
         d = df[(df.pool == pool) & (df.K == K) & (df.lam == lam)]
         for st in stock:
             acc, pt = np.zeros(B), 0.0
@@ -88,10 +98,10 @@ def main(split):
             acc /= len(tasks)
             diffs.append({"pool": pool, "K": K, "lam": lam, "vs": st, "diff": pt / len(tasks),
                           "lo": float(np.percentile(acc, 2.5)), "hi": float(np.percentile(acc, 97.5))})
-    pd.DataFrame(diffs).to_csv(OUT / f"{split}_diffs.csv", index=False)
+    pd.DataFrame(diffs).to_csv(OUT / f"{tag}_diffs.csv", index=False)
     print(grid[(grid.K == 300)].pivot_table(index="sys", columns=["pool", "lam"], values="macro").round(4).to_string())
     print(pd.DataFrame(diffs)[lambda x: x.K == 300].round(4).to_string())
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:3])

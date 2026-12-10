@@ -59,3 +59,13 @@ the results from the raw scores.
 | `08a1d1ed` | `4fa22ebb` | 2026-12-10 11:52 | Article 3: title approved by the author |
 | `87ab1cda` | `942e5f8c` | 2026-12-10 11:58 | Article 3: exploratory checks after R1 (stock-reranker fp32 logit readout, matched-setting table), logged before computing |
 | `85d85bdf` | `cb531ade` | 2026-12-10 12:20 | Article 3: revision after referee R1 (cost table, question table, H3 per-task table, wording/circularity framing, 2 new refs); matched-setting table pending |
+
+Commits added after the release commit (cherry-picked from a re-extraction with identical hashes up to `cb531ade`):
+
+| Original | Here | Date (UTC+5) | Message |
+|---|---|---|---|
+| `ee4753fc` | `4fb033f9` | 2026-12-10 13:01 | Article 3: exploratory † scale-free fusion check, logged after seeing the validation logit grid and before computing it |
+| `6319d726` | `b6b7f4b2` | 2026-12-10 14:17 | Article 3 †: fp32 logit readout of stock rerankers and matched/scale-free fusion (val selection, one test read): GLiDE-0.4B gen vs Qwen3-Reranker shrinks from +0.054 to +0.017 [0.013, 0.020]; GPU spend ~$27.5 |
+| `8bdbf499` | `a8978081` | 2026-12-10 14:26 | Article 3 paper: efficiency is the only headline; H4 reported as registered plus the † readout/fusion correction (Table IV, figure points); limitation on the missing 2B stock reranker |
+| `55f74c55` | `a8c7d7b6` | 2026-12-10 14:26 | Article 3: Mac (MPS) 4-query timing for GLiDE-0.4B gate (2.8 pairs/s), quoted in the paper's cost paragraph |
+| `9bc7022b` | `f0269eca` | 2026-12-10 14:27 | Article 3: correct two DECISIONS header times to their commit times (11:58, 13:01); order unchanged |

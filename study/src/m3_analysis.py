@@ -41,7 +41,9 @@ def results(split):
         if split == "val":
             out[cfg] = json.load(gzip.open(ROOT / "out" / "m2" / "scores" / f"{conf['scorer']}_{conf['format']}.json.gz"))
         else:
-            out[cfg] = json.loads((ROOT / "out" / "m3" / "scores" / f"{cfg}.json").read_text())
+            raw = ROOT / "out" / "m3" / "scores" / f"{cfg}.json"
+            # the repository keeps the test scores gzipped; out/m3/scores_sha256.txt hashes the uncompressed JSON
+            out[cfg] = json.loads(raw.read_text() if raw.exists() else gzip.open(raw.with_suffix(".json.gz")).read())
     return out
 
 

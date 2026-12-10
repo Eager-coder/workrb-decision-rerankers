@@ -303,3 +303,9 @@ probability readout. Computed with item 4 in the same `x_matched.py` runs (raw a
 selection on validation by the freeze rule. R2 finding 3: the paper will say that full test grids were computed for
 the † table and released, and that no reported row was selected on test; grid values that were not selected on
 validation are never quoted.
+
+## 2026-12-10 ~19:30 — reproduction check of the registered test analysis (before running)
+Final check pass: `m3_analysis.py test` failed from a clean checkout because it read uncompressed test scores, which
+are kept only gzipped (`out/m3/scores/*.json.gz`). Loader fixed to fall back to the `.json.gz` file; the gzipped
+contents are checked against `out/m3/scores_sha256.txt`. The analysis is re-run unchanged as a reproduction (one more
+guard line, purpose `M3-test-evaluation`); `out/m3/analysis.json` must come out identical. No new analysis.

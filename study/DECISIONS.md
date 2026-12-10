@@ -282,3 +282,8 @@ Reading of outcomes, fixed now: GLiDE-2B ahead with 95% CI excluding 0 on test �
 used as released beats this stock reranker"; CI including 0 or reranker ahead → the paper's framing moves from
 decision models to small rerankers (title is the author's decision). GPU: one L40S, stopped automatically by a local
 watcher when scoring ends; expected spend ≈ $3 (total ≈ $30.5, above the $30 stop rule, authorised by the author).
+- (2026-12-10 ~15:15, item 4 amendment before any test scoring) Smoke test (8 validation queries): bf16 weights tie
+  on 98% of candidates (logit output quantised; Kendall τ vs fp32 0.93–0.95), so fp32 is used, as the rule above
+  already implies (projected ≈ 2.95 GPU-h at 69 pairs/s). Cost ≈ $5.5, GPU total ≈ $33 of the $50 credit — approved by
+  the author after being told the new figure. Validation and test run in one job; the machine is stopped by a local
+  watcher when the job ends.

@@ -56,7 +56,10 @@ committed before a single run on the public test labels. On 1,873 test
 queries, GLiDE-2B reaches macro nDCG@100 0.747 [0.741, 0.753] at 2.0B
 parameters, +0.118 over the baseline (0.629), at 37 GPU-minutes per 1,000
 queries; with a generic yes/no question it reaches 0.734, and GLiDE-0.4B
-reaches 0.721 at 0.5B. %ABS_H4%
+reaches 0.721 at 0.5B. At the frozen settings GLiDE-0.4B led
+Qwen3-Reranker-0.6B by 0.054, but most of that gap came from reading the stock
+reranker's saturated probabilities: with its raw logits, a check added after
+the freeze, the lead is 0.017 on test and 0--0.011 on validation.
 A provenance screen shows no sign of label leakage, but the rerankers lift
 LLM-added top-grade skills above human-labelled ones and lose average
 precision on one of four datasets.
@@ -95,8 +98,9 @@ baseline's scale. Our contributions are:
 \item a 2.0B-parameter reranker without task-specific training that lifts the
 official baseline from 0.629 to 0.747 test nDCG@100, and a 0.5B one that
 reaches 0.721, with their compute cost;
-\item a comparison of decision models with stock rerankers of similar size,
-at the frozen settings and at matched settings, and of question wordings;
+\item a comparison with stock rerankers of similar size, which shows that
+how a reranker's score is read and fused matters as much as the model, and a
+test of question wording;
 \item integrity checks for public test labels: frozen settings, a provenance
 screen and the effect on the original human positives.
 \end{itemize}
@@ -256,7 +260,7 @@ bge-Rr-v2-m3 & -- & P2/100 & 0.3 & 0.79 & 0.603 & 0.625 & 0.626 & 0.708 & 0.682 
 \centering
 \includegraphics[width=\columnwidth]{figures/size_score.pdf}
 \caption{Size against test score. Grey: leaderboard entries sized in~\cite[Table~5]{Veys2026} (hollow: lower
-bound, calls a hosted model). Ours use no task-specific training.}
+bound, calls a hosted model). Ours use no task-specific training; hollow squares: stock rerankers read as fp32 logits ($\dagger$, Table~\ref{tab:readout}).}
 \label{fig:size}
 \end{figure}
 
@@ -303,12 +307,44 @@ bge-Rr-v2-m3  & 0.79 & 100 & 541 & 0.2 & 3 & 0.09 & 0 \\
 \end{tabular}
 \end{table}
 
-\emph{Scorer type (H4).} At the frozen settings the decision model is clearly
-ahead: GLiDE-0.4B (0.721) exceeds Qwen3-Reranker-0.6B (0.667) by +0.054
-[0.050, 0.057], so H4 holds; over the common pool P2 its gain is 3.0 times
-Qwen's (+0.081 vs +0.027). %H4_MATCHED%
+\emph{Scorer type (H4) and readout.} At the frozen settings GLiDE-0.4B
+(0.721) exceeds Qwen3-Reranker-0.6B (0.667) by +0.054 [0.050, 0.057], so H4
+holds as registered. A referee check showed that this gap is mostly not about
+the model. Table~\ref{tab:readout} reads both stock rerankers again with fp32
+weights and their raw logits instead of bf16 probabilities ($\dagger$, settings
+chosen on validation by the freeze rule, one test read). Without fusion
+($\lambda=0$) the readout makes no difference, and GLiDE-0.4B leads Qwen by only
+0.014--0.016. With fusion, Qwen's probabilities saturate (73\% of candidates tie), so
+the added baseline score mostly reorders tied or near-tied candidates; its
+logits keep their spread, fuse and lift Qwen to 0.703 and bge to 0.690. GLiDE-0.4B still leads Qwen
+by +0.018 [0.014, 0.021] on test, but only by 0.011 on validation (none with
+$z$-scored fusion, last column, which changes no test value by more than 0.004). A decision model's
+advantage over a same-size stock reranker is thus small at 0.5B. A plausible reason the decision models did well as released is
+that they return a probability distribution over the offered
+answers~\cite{Allahyar2026}, which fuses without tuning the readout. GLiDE-2B leads every stock reranker we ran by at least 0.043, but
+those are a third of its size.
 
-%MATCHED_TABLE%
+\begin{table}[t]
+\centering
+\caption{Readout and fusion (test macro nDCG@100). $\dagger$: exploratory, after the freeze. No fusion:
+P1, $K=300$, $\lambda=0$. Val/Test: per scorer, setting chosen on validation by the freeze rule.
+$z$: fusion of $z$-scored scores, $\lambda\le3$. Pool P1 alone: 0.629}
+\label{tab:readout}
+\setlength{\tabcolsep}{2.5pt}
+\footnotesize
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+ & Readout & Ties\,\% & No fusion & Val & Test & Test $z$\\
+\midrule
+GLiDE-2B \emph{score} & $E$[level] & 0 & 0.728 & 0.757 & 0.747 & 0.748 \\
+GLiDE-0.4B \emph{gen} & $P$(yes) & 22 & 0.677 & 0.725 & 0.721 & 0.720 \\
+Qwen3-Rr-0.6B & $P$, bf16 & 73 & 0.663 & 0.683 & 0.667 & 0.666 \\
+Qwen3-Rr-0.6B$^\dagger$ & logit, fp32 & 0 & 0.661 & 0.714 & 0.703 & 0.704 \\
+bge-Rr-v2-m3 & $P$ & 0 & 0.640 & 0.659 & 0.649 & 0.652 \\
+bge-Rr-v2-m3$^\dagger$ & logit, fp32 & 0 & 0.640 & 0.698 & 0.690 & 0.689 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \emph{Question wording (H2).} If the gain came from echoing the cascade's
 gate questions, the generic question should lose most of it. It does not:
@@ -372,8 +408,10 @@ than with people. (ii) On SkillSkape the reranked lists place the original
 human positives lower, so graded gains do not carry over to binary use on every
 dataset. (iii) We remain 0.035 below the smallest sized entry; leaderboard
 values are point estimates without per-query results, so we use them as
-context only. (iv) We tested no stock reranker of about 2B, so the 2B result
-is not compared with a same-size cross-encoder. (v) One benchmark, English
+context only. (iv) We tested no stock reranker of about 2B, so we cannot say
+whether the 2B result needs a decision model or only a good 2B reranker read
+as logits. Reporting how scores were read and fused should be routine for
+reranker comparisons. (v) One benchmark, English
 only, and vendor models whose training data we cannot inspect. (vi) Test
 labels were public; the commit trail, the access log and the provenance screen
 are our safeguards, and we are not on the official leaderboard.

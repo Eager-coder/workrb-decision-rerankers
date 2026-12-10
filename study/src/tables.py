@@ -73,3 +73,22 @@ for c in ("g2_score", "g04_gen", "d2_gate", "qr_rr", "br_rr"):
                  f"{100 * A['tie_share'][c]:.0f} \\\\")
 (OUT / "cost_rows.tex").write_text("\n".join(rowsc) + "\n")
 print("\n".join(rowsc))
+
+# ---- † readout and fusion table (out/x_matched; DECISIONS 2026-12-10 ~12:10 and ~13:10) ---------------------------
+D = ROOT / "out/x_matched"
+sr, sz = pd.read_csv(D / "selected.csv").set_index("sys"), pd.read_csv(D / "selected_z.csv").set_index("sys")
+tg, vg = pd.read_csv(D / "test_grid.csv"), pd.read_csv(D / "val_grid.csv")
+nofus = lambda g, s: g[(g.sys == s) & (g.pool == "P1") & (g.K == 300) & (g.lam == 0.0)].macro.iloc[0]
+RO = [("g2_score", "GLiDE-2B \\emph{score}", "$E$[level]"), ("g04_gen", "GLiDE-0.4B \\emph{gen}", "$P$(yes)"),
+      ("qr_rr", "Qwen3-Rr-0.6B", "$P$, bf16"), ("qr_logit32", "Qwen3-Rr-0.6B$^\\dagger$", "logit, fp32"),
+      ("br_rr", "bge-Rr-v2-m3", "$P$"), ("br_logit32", "bge-Rr-v2-m3$^\\dagger$", "logit, fp32")]
+rowsr = []
+for s, lab, ro in RO:
+    r = sr.loc[s]
+    rowsr.append(f"{lab} & {ro} & {100 * r.tie:.0f} & {nofus(tg, s):.3f} & {r.val:.3f} & {r.test:.3f} & {sz.loc[s].test:.3f} \\\\")
+(OUT / "readout_rows.tex").write_text("\n".join(rowsr) + "\n")
+print("\n".join(rowsr))
+print("pool P1 test", nd["pool_P1"]["macro"])
+for f in ("selected_diffs.csv", "selected_z_diffs.csv"):
+    print(f, pd.read_csv(D / f).round(4).query("a=='g04_gen'").to_string(index=False))
+print("val z", sz.loc[["g04_gen", "qr_logit32"], ["val", "test"]])

@@ -225,3 +225,17 @@ bootstrap CIs (H1 +0.116 [0.105, 0.127]; H2 0.869 [0.825, 0.915]; H4 +0.042 [0.0
   reported; MAP@100 (zero-fill) reported too.
 - Bootstrap: queries resampled within task, 10,000 draws, seed 20261210; macro = mean over tasks of nanmean.
 - Also reported: top-10 graded-0 count and mean grade; per-configuration share of tied candidate scores.
+
+## 2026-12-10 ~09:45 — responses to result audit A3 (`review/RESULT_AUDIT_M3.md`); no registered decision changes
+Verdict PASS WITH FINDINGS; every test number recomputed from raw scores by independent code; no out-of-order
+test-label read; provenance of all 11 score files consistent with the freeze.
+1. (major, wording) H3b passes on the macro (+0.012 [−0.004, +0.028]) but SkillSkape loses human positives
+   (AP −0.055 [−0.078, −0.032]); vs P2 macro MAP is −0.014. The paper reports the per-task MAP table and does not
+   claim "without losing the human positives"; wording: "no loss on average; a loss on SkillSkape".
+2. (major, wording) H1 test 0.747 [0.741, 0.753] is below the 0.75 band; leaderboard numbers are point estimates
+   and are presented as context only (gap to the smallest sized system 0.7821: −0.035).
+3. (minor) d2 gen/gate ratio is reported both at own pools (1.080) and with both gains over P2 (0.937 [0.905, 0.972]).
+4. (minor) H4 compares frozen configurations (different pool/K/λ) and Qwen3-Reranker ties 73 % of candidates:
+   no mechanism is claimed until the exploratory fp32-readout check is done.
+5. (minor, disclosure) the test-access log began after the M0 baseline reproduction (only P1 read, as allowed).
+6. (minor) H3a reported with n per task (Tech: 48 queries).

@@ -44,7 +44,8 @@ a.akanova@astanait.edu.kz}
 \begin{abstract}
 A digital university that tracks the skills its graduates need must map
 job-ad text to a skill taxonomy such as ESCO. In the 2026 WorkRB challenge,
-which grades this mapping against all 13,891 ESCO skills, every system whose
+which scores rankings of all 13,891 ESCO skills against graded labels from
+human annotations and an LLM cascade, every system whose
 size was reported used at least 42 times the parameters of the
 109.5M-parameter baseline, and most documented systems were trained on the
 benchmark's graded labels. We test what fits into that gap without training.
@@ -81,9 +82,12 @@ goals, it is the step that reads the labour market.
 Evaluation of this step changed in 2026. Earlier benchmarks scored a system
 against a handful of human positives per sentence~\cite{Decorte2022,Decorte2023,Magron2024}.
 The WorkRB skill-extraction challenge~\cite{Veys2026}, built on the WorkRB
-benchmark~\cite{DeLange2026}, instead graded every query against all ESCO
-skills on a 0--4 scale, using an LLM cascade, and ranked 154 submissions by
-graded nDCG@100. Its report finds that every system it could size uses at
+benchmark~\cite{DeLange2026}, instead ranks all 13,891 ESCO skills per query
+against a 0--4 grade. The original human positives are grade 4 by definition;
+an LLM cascade grades the top 2,000 skills of a bi-encoder prefilter and gives
+grade 4 to near-paraphrases of a human positive; every other skill counts as
+grade 0~\cite[Secs.~2--3, Table~2]{Veys2026}. The challenge ranked 154
+submissions by graded nDCG@100. Its report finds that every system it could size uses at
 least 42 times the parameters of the 109.5M CurriculumMatch baseline and that
 ``nobody competed at the baselines' scale''; what such a system could reach is
 left open~\cite[Sec.~8.4]{Veys2026}. Eleven of the 13 entries that shipped
@@ -207,7 +211,8 @@ labelled validation queries.
 \emph{Data and metric.} WorkRB 0.6.0 graded tasks: House, Tech, TechWolf,
 SkillSkape (sentence $\rightarrow$ skills) and SkillNorm; 286 validation
 queries (no TechWolf validation split) and 1,873 test
-queries~\cite{Veys2026}; nDCG@100 with gain $2^g-1$~\cite{Jarvelin2002},
+queries~\cite{Veys2026}; each query ranks all 13,891 ESCO v1.1.0
+skills~\cite[Table~2]{Veys2026}, unjudged ones at grade 0; nDCG@100 with gain $2^g-1$~\cite{Jarvelin2002},
 macro over tasks. Our implementation gives the same values as WorkRB's
 evaluator and reproduces the baseline's published 0.6292.
 

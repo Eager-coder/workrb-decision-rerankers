@@ -310,7 +310,7 @@ are kept only gzipped (`out/m3/scores/*.json.gz`). Loader fixed to fall back to 
 contents are checked against `out/m3/scores_sha256.txt`. The analysis is re-run unchanged as a reproduction (one more
 guard line, purpose `M3-test-evaluation`); `out/m3/analysis.json` must come out identical. No new analysis.
 
-## 2026-12-14 18:45 — exploratory † item 6 after an external review relayed by the author; reporting, no new scoring
+## 2026-12-14 18:43 (header first written as 18:45, corrected to the commit time) — exploratory † item 6 after an external review relayed by the author; reporting, no new scoring
 Question: does the cascade-derived `score` wording trade agreement with the original human positives for graded nDCG?
 Disclosure: the point estimates were already visible in the registered analysis (`analysis.json` → `H3b.map_all`,
 `H3a.all_systems_mean`, computed 2026-12-10 for every frozen configuration), and during the review on 2026-12-14 an

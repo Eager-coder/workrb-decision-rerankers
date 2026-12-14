@@ -60,7 +60,7 @@ question it reaches 0.734, and GLiDE-0.4B reaches 0.721 at 0.5B. In exploratory 
 with the same pool, shortlist and fusion weight, GLiDE-2B beats a stock reranker of matched size, Qwen3-VL-Reranker-2B, by
 0.029 [0.026, 0.033]; GLiDE-0.4B scores within 0.002 of it. At 0.5B, reading
 Qwen3-Reranker-0.6B's raw logits instead of its saturated probabilities cuts GLiDE-0.4B's lead from
-0.054 to 0.018. A screen for copying of the public human labels finds none.
+0.054 to 0.018. A screen for copying of the public human labels finds no sign of it.
 With the five-level question, however, GLiDE-2B moves LLM-added top-grade
 skills up relative to human-labelled ones and loses average precision on one of
 four datasets; the generic question costs 0.013 nDCG but raises average
@@ -422,8 +422,9 @@ SkillSkape. The generic question ($\dagger$) shows what the five-level
 wording costs. GLiDE-2B \emph{gen} is 0.013 lower in graded nDCG (0.734) but
 0.027 [0.016, 0.038] higher in MAP (0.504), its provenance statistic stays at
 0.53--0.62, and on SkillSkape its MAP (0.526) stays within 0.010 of the
-pool's. Wording that follows the grade definitions thus raises graded nDCG
-partly by ranking the jury's additions above the human positives.
+pool's. The five-level question thus gives the higher graded nDCG and ranks
+the jury's grade-4 additions higher relative to the human positives; nDCG
+gives both the same gain, so the second does not explain the first.
 
 \begin{table}[t]
 \centering

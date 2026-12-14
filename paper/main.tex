@@ -177,9 +177,15 @@ is shown as ``ESCO label: description''.
 $=P(\text{yes})$. \emph{gate}: three yes/no questions that follow the
 cascade's published gates (domain, activity, granularity), score
 $p_1+p_1p_2+p_1p_2p_3\in[0,3]$. \emph{score}: one question with five ordered
-levels written from the benchmark's grade definitions, score = expected level.
-\emph{gate} and \emph{score} therefore share wording with the labelling
-process; \emph{gen} does not. Both Qwen rerankers get the \emph{gen} question
+levels that paraphrase the grade definitions on the released dataset
+cards\footnote{Hugging Face: TechWolf/Skill-extraction-House-graded and the
+Tech, TechWolf and SkillSkape sets (3: implied rather than explicitly
+demonstrated; 4: explicitly demonstrated or requested).}, score = expected
+level. In the labelling, grade 4 went to the human positives and to skills the
+jury's fourth gate judged near-paraphrases of one~\cite[Sec.~2]{Veys2026};
+that gate needs the human labels, so \emph{gate} omits it and level 4 of
+\emph{score} only approximates it. \emph{gate} and \emph{score} therefore
+share wording with the labelling process; \emph{gen} does not. Both Qwen rerankers get the \emph{gen} question
 as their task instruction; bge-reranker takes none. SkillNorm (skill term
 $\rightarrow$ skill) uses term-level variants.
 

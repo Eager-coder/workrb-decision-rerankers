@@ -312,14 +312,15 @@ almost identically on both splits (Spearman 0.95).
 
 \emph{Cost.} Parameters are not compute: a reranker runs one forward pass per
 candidate, so per query GLiDE-2B may well use more operations than a larger
-bi-encoder that embeds the query once. What we claim is memory footprint and
-the measured cost below. Table~\ref{tab:cost} projects deployment cost from
-the measured test-run throughput. At $K=300$, GLiDE-2B needs 2.2\,s of L40S
+bi-encoder that embeds the query once. What we compare is model size
+(parameters) and the measured throughput below, from which
+Table~\ref{tab:cost} projects deployment cost. At $K=300$, GLiDE-2B needs 2.2\,s of L40S
 time per query, 37 GPU-minutes and about \$1.1 per 1,000 queries; GLiDE-0.4B
 needs 9 minutes. The test run itself scored the union of both pools' top-300
 lists and took 42 GPU-minutes per 1,000 queries for GLiDE-2B. The leaderboard
 reports no compute, so we compare parameters only. The 2B stock reranker
-($\dagger$) needs 75 GPU-minutes in fp32, twice GLiDE-2B in bf16. On a MacBook (MPS),
+($\dagger$) needs 75 GPU-minutes in fp32, twice GLiDE-2B in bf16 (not a
+like-for-like comparison: in bf16 it tied 98\% of its scores). On a MacBook (MPS),
 4-query runs of GLiDE-0.4B gave 11.5 pairs/s (\emph{gen}, about 7\,h per
 1,000 queries at $K=300$) and 2.8 pairs/s (\emph{gate}, about 30\,h): a batch
 job, not an interactive service.
@@ -465,8 +466,8 @@ of the distance between the baseline and the smallest sized leaderboard entry,
 which used at least 4.6B parameters; a released 0.4B model recovers 60\%. At
 matched size the 2B model also beats a stock reranker (exploratory). A university that
 maps vacancy streams to ESCO for
-career tracking can run this on one GPU at about a dollar per thousand
-sentences, with a few hundred labelled sentences to set $K$ and $\lambda$. We
+career tracking can run this on one GPU at a projected cost of about a dollar
+of rented GPU time per thousand sentences, with a few hundred labelled sentences to set $K$ and $\lambda$. We
 test only this vacancy-to-ESCO step, not curricula, learner profiles or
 recommendations built on it.
 
@@ -491,7 +492,7 @@ are our safeguards, and we are not on the official leaderboard.
 
 \section{Conclusion}
 Used as released, a 2B decision model lifts graded skill extraction from
-0.629 to 0.747 nDCG@100 at 18 times the baseline's size and about a dollar of
+0.629 to 0.747 nDCG@100 at 18 times the baseline's size and a projected dollar of
 GPU time per thousand sentences, where every sized challenge entry used at
 least 42 times; a 0.4B one reaches 0.721. In exploratory checks the 2B
 model beats a stock reranker of matched size by 0.029, and at 0.5B a stock

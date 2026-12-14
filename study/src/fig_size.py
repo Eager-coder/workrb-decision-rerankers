@@ -1,6 +1,8 @@
 """Figure 1: inference-time size vs test macro nDCG@100. Leaderboard points: challenge paper Table 5 (Veys et al. 2026,
 arXiv 2611.03525, p. 10; † = lower bound). Ours: out/m3/analysis.json; parameters from weight files (DECISIONS M2 rules):
-pools P1 0.110B, P2 0.219B (CM + ConTeXT)."""
+pools P1 0.110B, P2 0.219B (CM + ConTeXT).
+Needs matplotlib and pandas, which are not in requirements.lock; the committed figure was made with matplotlib
+3.11.2 (re-run 2026-12-14: pixel-identical render)."""
 import json
 import matplotlib
 matplotlib.use("pdf")

@@ -43,23 +43,66 @@ print("\n".join(rows))
 print(t)
 
 # ---- H3 per task (provenance with n; MAP on original human positives, g2_score vs its pool P1, paired bootstrap) --
+# Layout since 2026-12-14 (DECISIONS † item 6): tasks as columns, plus GLiDE-2B gen. The registered score - P1 deltas
+# use the same rng stream as before (first loop), so their values are unchanged.
 import numpy as np
 import pandas as pd
 pq = pd.read_csv(ROOT / "out/m3/per_query_metrics.csv")
 TN = {"house": "House", "tech": "Tech", "techwolf": "TechWolf", "skillskape": "SkillSkape"}
 h3 = A["H3a"]
+SYS3 = ["pool_P1", "g2_score", "g2_gen"]
+W = {t: pq[pq.task == t].pivot(index="qid", columns="system", values="ap")[SYS3].dropna() for t in TN}
 rng = np.random.default_rng(20261210)
-rows3 = []
-for t in TN:
-    w = pq[pq.task == t].pivot(index="qid", columns="system", values="ap")[["pool_P1", "g2_score"]].dropna()
-    d = (w.g2_score - w.pool_P1).to_numpy()
+d_sp, d_gs = {}, {}
+for t in TN:  # registered: score - P1, same draws as the original per-task rows
+    d = (W[t].g2_score - W[t].pool_P1).to_numpy()
     bs = d[rng.integers(0, len(d), size=(10_000, len(d)))].mean(axis=1)
-    pv = h3["all_systems_mean"][t]
-    rows3.append(f"{TN[t]} & {h3['n_queries'][t]} & {pv['pool_P1']:.2f} & {pv['g2_score']:.2f} & {len(d)} & "
-                 f"{w.pool_P1.mean():.3f} & {w.g2_score.mean():.3f} & {d.mean():+.3f} [{np.percentile(bs, 2.5):+.3f}, "
-                 f"{np.percentile(bs, 97.5):+.3f}] \\\\")
-(OUT / "h3_rows.tex").write_text("\n".join(rows3) + "\n")
-print("\n".join(rows3))
+    d_sp[t] = (d.mean(), np.percentile(bs, 2.5), np.percentile(bs, 97.5))
+rng = np.random.default_rng(20261210)
+for t in TN:  # † item 6: gen - score
+    d = (W[t].g2_gen - W[t].g2_score).to_numpy()
+    bs = d[rng.integers(0, len(d), size=(10_000, len(d)))].mean(axis=1)
+    d_gs[t] = (d.mean(), np.percentile(bs, 2.5), np.percentile(bs, 97.5))
+# over the four tasks: macro of task means; CI as m3_analysis.boot_macro (fresh rng per call, queries within task)
+rng = np.random.default_rng(20261210)
+acc = np.zeros(10_000)
+for t in TN:
+    d = (W[t].g2_gen - W[t].g2_score).to_numpy()
+    acc += d[rng.integers(0, len(d), size=(10_000, len(d)))].mean(axis=1)
+acc /= len(TN)
+d_gs["all"] = (np.mean([d_gs[t][0] for t in TN]), np.percentile(acc, 2.5), np.percentile(acc, 97.5))
+hb = A["H3b"]
+d_sp["all"] = (hb["diff"], hb["ci"][0], hb["ci"][1])
+mapm = {s: np.mean([W[t][s].mean() for t in TN]) for s in SYS3}
+assert abs(mapm["g2_score"] - hb["map"]) < 1e-9 and abs(mapm["pool_P1"] - hb["map_pool"]) < 1e-9
+
+
+def f3(x):
+    return f"{x:+.3f}".replace("-", "$-$")
+
+
+def ci3(lo, hi):
+    return "{\\scriptsize[" + f"{lo:.3f},{hi:.3f}".replace("0.", ".").replace("-", "$-$") + "]}"
+
+
+cols = list(TN) + ["all"]
+L = []
+L.append("$n$ (Prov.) & " + " & ".join(str(h3["n_queries"][t]) for t in TN) + " & -- \\\\")
+for s, lab in (("pool_P1", "Prov.\\ P1"), ("g2_score", "\\quad \\emph{score}"), ("g2_gen", "\\quad \\emph{gen}$^\\dagger$")):
+    L.append(f"{lab} & " + " & ".join(f"{h3['all_systems_mean'][t][s]:.2f}" for t in TN) + " & -- \\\\")
+L.append("\\midrule")
+L.append("$N$ (MAP) & " + " & ".join(str(len(W[t])) for t in TN) + f" & {sum(len(W[t]) for t in TN):,} \\\\")
+for s, lab in (("pool_P1", "MAP P1"), ("g2_score", "\\quad \\emph{score}"), ("g2_gen", "\\quad \\emph{gen}$^\\dagger$")):
+    L.append(f"{lab} & " + " & ".join(f"{W[t][s].mean():.3f}" for t in TN) + f" & {mapm[s]:.3f} \\\\")
+L.append("\\midrule")
+for dd, lab in ((d_sp, "$\\Delta$ \\emph{score}"), (d_gs, "$\\Delta$ \\emph{gen}$^\\dagger$")):
+    L.append(f"{lab} & " + " & ".join(f3(dd[c][0]) for c in cols) + " \\\\")
+    L.append(" & " + " & ".join(ci3(dd[c][1], dd[c][2]) for c in cols) + " \\\\")
+(OUT / "h3_rows.tex").write_text("\n".join(L) + "\n")
+print("\n".join(L))
+# regression check against the pre-2026-12-14 per-task rows (registered H3b values)
+for t in TN:
+    print(t, f"{d_sp[t][0]:+.3f} [{d_sp[t][1]:+.3f}, {d_sp[t][2]:+.3f}]", f"{W[t].pool_P1.mean():.3f} {W[t].g2_score.mean():.3f}")
 
 # ---- cost: test-run throughput on one L40S (out/m3/scores meta), deployment at the frozen K -----------------------
 import gzip

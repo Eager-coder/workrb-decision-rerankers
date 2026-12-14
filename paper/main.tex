@@ -2,7 +2,8 @@
 % Design: output/research/article3/PLAN.md (pre-registered), changes: DECISIONS.md; framing decided by the author
 % 2026-12-10 ("Both, efficiency first"). Numbers: output/research/article3/out/m3/analysis.json, ndcg_table.csv;
 % tables from src/tables.py, figure from src/fig_size.py. Every cited sentence: CITATION_AUDIT.md.
-% Title approved by the author 2026-12-10. † items 1-5 (DECISIONS 2026-12-10): out/x_matched/selected*.csv.
+% Title approved by the author 2026-12-10. † items 1-5 (DECISIONS 2026-12-10): out/x_matched/selected*.csv;
+% † item 6 (DECISIONS 2026-12-14): Table V gen rows from src/tables.py.
 \documentclass[conference,a4paper]{IEEEtran}
 \IEEEoverridecommandlockouts
 \renewcommand\IEEEkeywordsname{Keywords}
@@ -44,9 +45,8 @@ a.akanova@astanait.edu.kz}
 \begin{abstract}
 A digital university that tracks the skills its graduates need must map
 job-ad text to a skill taxonomy such as ESCO. In the 2026 WorkRB challenge,
-which scores rankings of all 13,891 ESCO skills against graded labels from
-human annotations and an LLM cascade, every system whose
-size was reported used at least 42 times the parameters of the
+which ranks all 13,891 ESCO skills against grades assigned by human
+annotators and an LLM cascade, every system whose size was reported used at least 42 times the parameters of the
 109.5M-parameter baseline, and most documented systems were trained on the
 benchmark's graded labels. We test what fits into that gap without training.
 Released \emph{decision models} (GLiDE-0.4B, GLiDE-2B, d1-2B), which answer a
@@ -56,16 +56,15 @@ skills, and their score is fused with the baseline's. Settings were chosen on
 evaluation. On 1,873 test queries, GLiDE-2B reaches macro nDCG@100 0.747
 [0.741, 0.753] at 2.0B parameters, +0.118 over the baseline, for a projected
 37 GPU-minutes per 1,000 queries at 300 candidates; with a generic yes/no
-question it reaches 0.734, and GLiDE-0.4B reaches 0.721 at 0.5B. In checks
-added after the freeze, with the same pool, shortlist and fusion weight,
-GLiDE-2B beats a stock reranker of matched size, Qwen3-VL-Reranker-2B, by
-0.029 [0.026, 0.033], and by 0.017 [0.014, 0.021] with the generic question;
-GLiDE-0.4B scores within 0.002 of it. At 0.5B, how a stock reranker's score
-is read mattered more than which model was used: reading Qwen3-Reranker-0.6B's
-raw logits instead of its saturated probabilities cuts GLiDE-0.4B's lead from
-0.054 to 0.018. A provenance screen shows no sign of label leakage, but the
-rerankers move LLM-added top-grade skills up relative to human-labelled ones
-and lose average precision on one of four datasets.
+question it reaches 0.734, and GLiDE-0.4B reaches 0.721 at 0.5B. In exploratory checks
+with the same pool, shortlist and fusion weight, GLiDE-2B beats a stock reranker of matched size, Qwen3-VL-Reranker-2B, by
+0.029 [0.026, 0.033]; GLiDE-0.4B scores within 0.002 of it. At 0.5B, reading
+Qwen3-Reranker-0.6B's raw logits instead of its saturated probabilities cuts GLiDE-0.4B's lead from
+0.054 to 0.018. A screen for copying of the public human labels finds none.
+With the five-level question, however, GLiDE-2B moves LLM-added top-grade
+skills up relative to human-labelled ones and loses average precision on one of
+four datasets; the generic question costs 0.013 nDCG but raises average
+precision on the human positives by 0.027.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -108,9 +107,9 @@ reaches 0.721, with their compute cost;
 \item a comparison with stock rerankers of 0.6B and 2B, partly exploratory:
 at matched size the decision model leads by 0.029, while at 0.5B the way a stock reranker's score
 is read mattered more than the choice of model;
-\item a test of question wording and integrity checks for public test labels:
-frozen settings, a provenance screen and the effect on the original human
-positives.
+\item a test of question wording, which trades graded nDCG against the
+ranking of the original human positives, and integrity checks for public test
+labels: frozen settings and a provenance screen.
 \end{itemize}
 
 \section{Related Work}
@@ -412,29 +411,46 @@ the LLM jury (Section~\ref{sec:lim}).
 
 \emph{Leakage and human positives (H3).} Table~\ref{tab:h3} gives the
 provenance statistic and MAP on the original human positives. For GLiDE-2B the
-statistic lies in [0.45, 0.62], inside [0.40, 0.70], so H3a holds: there is no
-sign of access to the human labels. It is lower than the pool's on all four
+statistic lies in [0.45, 0.62], inside [0.40, 0.70], so H3a holds: the screen finds no sign of the
+copying of public human labels it was built to catch~\cite[Sec.~7]{Veys2026}.
+It is lower than the pool's on all four
 tasks, though, and below 0.5 on SkillSkape: among top-grade skills, the
 reranker moves the ones the LLM jury added up relative to the human ones. MAP is 0.477 against the pool's 0.465 (+0.012 [$-$0.004, 0.028]),
 so H3b holds on average, but it rises on House and TechWolf and falls on
-SkillSkape.
+SkillSkape. The generic question ($\dagger$) shows what the five-level
+wording costs. GLiDE-2B \emph{gen} is 0.013 lower in graded nDCG (0.734) but
+0.027 [0.016, 0.038] higher in MAP (0.504), its provenance statistic stays at
+0.53--0.62, and on SkillSkape its MAP (0.526) stays within 0.010 of the
+pool's. Wording that follows the grade definitions thus raises graded nDCG
+partly by ranking the jury's additions above the human positives.
 
 \begin{table}[t]
 \centering
-\caption{GLiDE-2B \emph{score} vs its pool P1 on the original human positives (test). Prov.: provenance
-statistic over $n$ queries that have both human and jury-added grade-4 skills. MAP: full ranking, $N$ queries}
+\caption{GLiDE-2B vs its pool P1 on the original human positives (test). Prov.: provenance
+statistic over $n$ queries that have both human and jury-added grade-4 skills (0.5: no preference). MAP: full ranking,
+$N$ queries; All: mean over tasks. $\Delta$ \emph{score}: \emph{score}$-$P1; $\Delta$ \emph{gen}: \emph{gen}$-$\emph{score}; paired, 95\% CI below. $\dagger$: exploratory, \emph{gen} at its
+frozen setting}
 \label{tab:h3}
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.5pt}
 \footnotesize
-\begin{tabular}{@{}lcccccccc@{}}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
- & $n$ & \multicolumn{2}{c}{Prov.} & $N$ & \multicolumn{2}{c}{MAP} & $\Delta$MAP [95\% CI]\\
- & & P1 & ours & & P1 & ours & \\
+ & House & Tech & TechWolf & SkillSkape & All\\
 \midrule
-House & 99 & 0.64 & 0.51 & 261 & 0.382 & 0.434 & +0.053 [+0.015, +0.090] \\
-Tech & 48 & 0.65 & 0.62 & 338 & 0.487 & 0.497 & +0.010 [-0.023, +0.043] \\
-TechWolf & 93 & 0.67 & 0.59 & 324 & 0.454 & 0.495 & +0.041 [+0.007, +0.076] \\
-SkillSkape & 188 & 0.60 & 0.45 & 500 & 0.536 & 0.481 & -0.055 [-0.077, -0.033] \\
+$n$ (Prov.) & 99 & 48 & 93 & 188 & -- \\
+Prov.\ P1 & 0.64 & 0.65 & 0.67 & 0.60 & -- \\
+\quad \emph{score} & 0.51 & 0.62 & 0.59 & 0.45 & -- \\
+\quad \emph{gen}$^\dagger$ & 0.54 & 0.62 & 0.61 & 0.53 & -- \\
+\midrule
+$N$ (MAP) & 261 & 338 & 324 & 500 & 1,423 \\
+MAP P1 & 0.382 & 0.487 & 0.454 & 0.536 & 0.465 \\
+\quad \emph{score} & 0.434 & 0.497 & 0.495 & 0.481 & 0.477 \\
+\quad \emph{gen}$^\dagger$ & 0.458 & 0.523 & 0.507 & 0.526 & 0.504 \\
+\midrule
+$\Delta$ \emph{score} & +0.053 & +0.010 & +0.041 & $-$0.055 & +0.012 \\
+ & {\scriptsize[.015,.090]} & {\scriptsize[$-$.023,.043]} & {\scriptsize[.007,.076]} & {\scriptsize[$-$.077,$-$.033]} & {\scriptsize[$-$.004,.028]} \\
+$\Delta$ \emph{gen}$^\dagger$ & +0.024 & +0.027 & +0.012 & +0.045 & +0.027 \\
+ & {\scriptsize[$-$.003,.052]} & {\scriptsize[.003,.051]} & {\scriptsize[$-$.011,.036]} & {\scriptsize[.031,.059]} & {\scriptsize[.016,.038]} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -461,9 +477,10 @@ LLM teachers~\cite{Allahyar2026}. LLM-judged evaluation can favour LLM-based
 rankers~\cite{Clarke2024}. H2 shows the gain does not depend on the cascade's
 wording, but the lower provenance statistic suggests the rerankers share the
 jury's preferences; part of the gain may be agreement with the judge rather
-than with people. (ii) On SkillSkape the reranked lists place the original
-human positives lower, so graded gains do not carry over to binary use on every
-dataset. (iii) We remain 0.035 below the smallest sized entry; leaderboard
+than with people. (ii) With the five-level question the reranked lists place
+SkillSkape's original human positives lower, so graded gains do not carry over
+to binary use on every dataset; the generic question avoids most of this loss
+for 0.013 less nDCG and suits uses that need the original positives. (iii) We remain 0.035 below the smallest sized entry; leaderboard
 values are point estimates without per-query results, so we use them as
 context only. (iv) The matched-size comparison is exploratory and covers one 2B stock
 reranker; another model or readout might close the gap. Reporting how scores
@@ -489,8 +506,9 @@ experiments, independent re-computation of the results, referee-style
 reviews, and drafting and editing the text. The authors take full
 responsibility for the content of this paper.
 
-% Balances the last-page columns (template rule); recheck after any text change.
-\IEEEtriggeratref{11}
+% Balances the last-page columns (template rule); recheck after any text change. Off since 2026-12-14: the
+% last page is full in both columns without it (ref 11 had pushed refs 19-20 to a sixth page).
+%\IEEEtriggeratref{19}
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEtranCTL,refs}
 \end{document}

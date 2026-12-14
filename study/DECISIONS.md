@@ -323,3 +323,8 @@ within task, 10,000 draws, seed 20261210; macro CI as `boot_macro`). Generated b
 score − P1 rows are produced by the unchanged code path and must come out identical.
 Reading: a CI excluding 0 → "the generic question keeps more of the human positives' ranking than the cascade-derived
 question, at a smaller graded gain"; stated as exploratory, not as a hypothesis test.
+
+## 2026-12-14 — title (author decision, after external review)
+"No Training" was broader than the paper's claim (models are pretrained; pool, K, λ and format were chosen on labelled
+validation queries). Author chose: "Two Billion Parameters, No Fine-Tuning: Decision Models as Rerankers for Graded
+Skill Extraction". Referee reports R1/R2 keep the old title as historical records.

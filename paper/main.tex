@@ -2,7 +2,7 @@
 % Design: output/research/article3/PLAN.md (pre-registered), changes: DECISIONS.md; framing decided by the author
 % 2026-12-10 ("Both, efficiency first"). Numbers: output/research/article3/out/m3/analysis.json, ndcg_table.csv;
 % tables from src/tables.py, figure from src/fig_size.py. Every cited sentence: CITATION_AUDIT.md.
-% Title approved by the author 2026-12-10. † items 1-5 (DECISIONS 2026-12-10): out/x_matched/selected*.csv;
+% Title approved by the author 2026-12-10; "No Training" -> "No Fine-Tuning" by the author 2026-12-14. † items 1-5 (DECISIONS 2026-12-10): out/x_matched/selected*.csv;
 % † item 6 (DECISIONS 2026-12-14): Table V gen rows from src/tables.py.
 \documentclass[conference,a4paper]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -25,7 +25,7 @@
 \begin{document}
 \bstctlcite{IEEEexample:BSTcontrol}
 
-\title{Two Billion Parameters, No Training: Decision Models as Rerankers for Graded Skill Extraction}
+\title{Two Billion Parameters, No Fine-Tuning: Decision Models as Rerankers for Graded Skill Extraction}
 
 \author{\IEEEauthorblockN{Sultan Turan}
 \IEEEauthorblockA{\textit{School of Software Engineering}\\
@@ -48,7 +48,7 @@ job-ad text to a skill taxonomy such as ESCO. In the 2026 WorkRB challenge,
 which ranks all 13,891 ESCO skills against grades assigned by human
 annotators and an LLM cascade, every system whose size was reported used at least 42 times the parameters of the
 109.5M-parameter baseline, and most documented systems were trained on the
-benchmark's graded labels. We test what fits into that gap without training.
+benchmark's graded labels. We test what fits into that gap without fine-tuning.
 Released \emph{decision models} (GLiDE-0.4B, GLiDE-2B, d1-2B), which answer a
 question about an input in one forward pass, rescore the baseline's top-300
 skills, and their score is fused with the baseline's. Settings were chosen on

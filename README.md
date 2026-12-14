@@ -1,7 +1,7 @@
 # Decision models as rerankers for graded ESCO skill extraction (WorkRB)
 
 Code, pre-registration, decision log, raw scores, audits and paper source for
-"Two Billion Parameters, No Training: Decision Models as Rerankers for Graded Skill Extraction"
+"Two Billion Parameters, No Fine-Tuning: Decision Models as Rerankers for Graded Skill Extraction"
 (S. Turan, A. Akanova, Astana IT University; submitted to IEEE DG 2027).
 
 Released decision models (GLiDE-0.4B, GLiDE-2B, Liquid AI d1-2B) and stock rerankers (Qwen3-Reranker-0.6B,
@@ -11,6 +11,11 @@ skill-extraction challenge, with no task-specific training. Test macro nDCG@100:
 Exploratory analyses added after the freeze (marked † in the paper; each logged in `study/DECISIONS.md` before
 computing) re-read the stock rerankers as fp32 logits and add a matched-size stock reranker, Qwen3-VL-Reranker-2B
 (test 0.719; GLiDE-2B leads it by +0.028 [0.024, 0.032]).
+
+Revision of 2026-12-14 (after an external review): WorkRB's labelling described as in the challenge report, cost
+claims limited to measured throughput, title changed from "No Training" to "No Fine-Tuning", and one more exploratory
+† analysis (`study/DECISIONS.md`, item 6): with the generic question GLiDE-2B ranks the original human positives
+better (MAP +0.027 [0.016, 0.038] over the five-level question) at 0.013 lower graded nDCG. No new scores were computed.
 
 ## Layout
 

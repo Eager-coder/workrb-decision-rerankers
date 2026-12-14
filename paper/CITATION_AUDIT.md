@@ -1,8 +1,9 @@
-# Article 3 — citation audit (2026-12-10)
+# Article 3 — citation audit (2026-12-10, updated 2026-12-14)
 
 Every sentence of `main.tex` that cites a work, checked against that work's full text (abstract-only marked).
-References entered only through `add_bibtex`. `check_bib` 2026-12-10: 18 entries (after R1), all DOIs resolve, 8 Scopus-indexed
-(44 %), 0 self-citations. Readings: challenge paper PDF read directly (pp. 9–13) plus HTML Secs. 1–6 by a reading
+References entered only through `add_bibtex`. `check_bib` 2026-12-14: 20 entries (Ebrahimi2026Jev and Lyu2026Rec added 2026-12-10 after R2), all DOIs resolve,
+8 Scopus-indexed (40 %; venue rule ≥ 30 %, i.e. ≥ 6 of 20), 0 self-citations (2026-12-10: 18 entries, 8 Scopus, 44 %).
+Rows dated 2026-12-14 were added in the revision after an external review (WorkRB labelling, grade definitions). Readings: challenge paper PDF read directly (pp. 9–13) plus HTML Secs. 1–6 by a reading
 agent; others by reading agents on arXiv HTML / ACL PDFs (reports kept in the session log). Rows reused from
 `papers/article2/CITATION_AUDIT.md` say so.
 

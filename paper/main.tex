@@ -226,7 +226,11 @@ go rules were committed before any run, and every change was logged with a
 date before computing. For each scorer and format the (pool, $K$, $\lambda$)
 with the best validation macro was frozen (ties within 0.005: smaller $K$,
 then P1), and the freeze was committed before the single test run of the 11
-configurations. A guard logs every read of test labels; the earlier reads of
+configurations. These were local git commits: the repository was first pushed
+on 10 December 2026, after the registered test run, so no third-party
+timestamp exists. The order rests on the commit history, the SHA-256 of the
+frozen settings recorded in every test score file, and the audits
+(PROVENANCE.md in the released code). A guard logs every read of test labels; the earlier reads of
 the baseline's test scores, made to reproduce its published value, predate the
 guard. After each stage a fresh agent recomputed all numbers from the raw
 scores with independent code; findings and responses are released.
@@ -502,15 +506,19 @@ scores, frozen settings, decision log and audits are available at
 \url{https://github.com/Eager-coder/workrb-decision-rerankers}.
 
 \section*{Acknowledgment}
-Generative AI tools were used in this work. Anthropic Claude assisted with
-literature screening, writing the experiment and analysis code, running the
-experiments, independent re-computation of the results, referee-style
-reviews, and drafting and editing the text. The authors take full
-responsibility for the content of this paper.
+The authors used Claude Opus 5.5 by Anthropic, through Claude Code, to write
+the experiment and analysis code, run the experiments, recompute every
+reported number independently from the raw scores (Sec.~IV), screen the
+literature and check each citing sentence against the cited work (citation
+audit in the released code), generate Tables II--V and
+Fig.~\ref{fig:size} through that code, and draft and edit the text of the
+abstract and Sections I--VII. Claude also wrote referee-style reviews of
+drafts. The research question, framing, title and frozen settings were decided
+or approved by the authors, who checked the final text and take full
+responsibility for the accuracy and integrity of this paper.
 
-% Balances the last-page columns (template rule); recheck after any text change. Off since 2026-12-14: the
-% last page is full in both columns without it (ref 11 had pushed refs 19-20 to a sixth page).
-%\IEEEtriggeratref{19}
+% Balances the last-page columns (template rule); recheck after any text change (2026-12-14: refs 17-20 on p. 6).
+\IEEEtriggeratref{19}
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEtranCTL,refs}
 \end{document}

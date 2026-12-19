@@ -101,3 +101,9 @@ else differs.
 | `6a888fa0` | `8dac82af` | 2026-12-14 19:40 | Article 3 step 9: citation audit header matches the 20-entry bib (check_bib 2026-12-14: 8 Scopus, 40 %, rule ≥ 6 of 20); every cited key has an audit row |
 | `7d666e32` | `a4ff892b` | 2026-12-14 19:42 | Article 3: correct the † item 6 DECISIONS header time to its commit time (18:43); order unchanged — table generated and committed at 18:46 |
 | `83a87b5f` | `912fc130` | 2026-12-14 19:43 | Article 3: † item 6 entry names the right table (Table V, not IV); correction noted in the entry |
+
+Pre-submission formatting fix of 2026-12-19, replayed the same way.
+
+| Original | Here | Date (UTC+5) | Message |
+|---|---|---|---|
+| `d18f2bff` | `e68154f2` | 2026-12-19 22:38 | Article 3: arXiv numbers on the 10 preprint references, capitals protected in four titles, figure fonts embedded as TrueType (no Type 3), last-page columns rebalanced; text and numbers unchanged |

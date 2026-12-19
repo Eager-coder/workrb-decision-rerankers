@@ -21,7 +21,8 @@ LABEL = {"g2_score": "GLiDE-2B", "d2_gate": "d1-2B", "g04_gen": "GLiDE-0.4B", "q
 fz = json.loads((ROOT / "out/frozen/FROZEN.json").read_text())["configs"]
 res = json.loads((ROOT / "out/m3/analysis.json").read_text())["gains"]
 BLUE, ORANGE, GRAY, INK = "#257de0", "#f47230", "#9a9a9a", "#191919"
-plt.rcParams.update({"font.size": 7, "font.family": "serif", "axes.linewidth": 0.5})
+plt.rcParams.update({"font.size": 7, "font.family": "serif", "axes.linewidth": 0.5,
+                     "pdf.fonttype": 42})  # embed TrueType, not Type 3 (IEEE PDF check)
 fig, ax = plt.subplots(figsize=(3.45, 2.45))
 for name, p, s, lb in BOARD:
     ax.scatter(p, s, s=14, facecolors="none" if lb else GRAY, edgecolors=GRAY, linewidths=0.8, zorder=2)
